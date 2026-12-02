@@ -1,13 +1,11 @@
 {% extends "admin/base.html" %}
+{% load static %}
 
-{% block extrastyle %}
-<style>
-    /* Hides the collapsible left sidebar and forces the admin table to full width */
-    #changelist #changelist-filter {
-        display: none !important;
-    }
-    #changelist .results, #changelist .paginator, #toolbar {
-        width: 100% !important;
-    }
-</style>
+{% block branding %}
+<h1 id="site-name">
+<a href="{% url 'admin:index' %}">
+  <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" style="height: 32px; width: auto; vertical-align: middle; margin-right: 8px;">
+  GatiGo
+</a>
+</h1>
 {% endblock %}

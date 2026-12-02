@@ -1,374 +1,502 @@
 {% extends 'bookings/base.html' %}
 {% load static %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GatiGo - Home</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Alpine.js for Interactive Modals -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-<body class="bg-gray-50 text-gray-800 font-sans flex flex-col min-h-screen" x-data="{ authModal: false, infoModal: false, offersModal: false, modalTitle: '', modalDesc: '', openModal(title, desc) { this.modalTitle = title; this.modalDesc = desc; this.infoModal = true; } }">
-    {% block content %}
-    <!-- Special Offers Modal Overlay -->
-    <div x-show="offersModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto" style="display: none;">
-        <div @click.away="offersModal = false" class="bg-gradient-to-b from-slate-50 to-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-gray-100 p-6 md:p-10 relative">
-            
-            <!-- Close Button -->
-            <button @click="offersModal = false" class="absolute top-6 right-6 w-10 h-10 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full flex items-center justify-center transition">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+{% comment %}
+  Save as: bookings/templates/bookings/home.html
+  Needs in base.html: Tailwind (CDN or build) and Alpine.js loaded with `defer`.
+  Lucide is no longer used (its createIcons() can't see icons that Alpine renders later),
+  so icons are inline SVG and there is nothing extra to load.
+{% endcomment %}
 
-            <!-- Modal Header -->
-            <div class="text-center space-y-3 max-w-2xl mx-auto mb-10">
-                <span class="bg-blue-100 text-blue-700 text-xs font-extrabold uppercase tracking-widest px-3 py-1.5 rounded-full">Special Offers | GatiGo Solutions</span>
-                <h2 class="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">
-                    LIMITED-TIME LAUNCH OFFER:<br>Elevate Your Digital Presence!
-                </h2>
-                <p class="text-sm text-gray-600">Get Premium Web Services & Transit Perks at Unbeatable Prices. Save Up to 40%!</p>
-            </div>
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap');
+  .gg-display { font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+  @media (prefers-reduced-motion: reduce) {
+    .gg *, .gg *::before, .gg *::after { transition: none !important; animation: none !important; transform: none !important; }
+  }
+</style>
 
-            <!-- Pricing Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch mb-10">
-                
-                <!-- Card 1: Starter -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow-md transition">
-                    <div class="space-y-4">
-                        <div class="text-center">
-                            <span class="text-2xl font-black text-gray-900">$599</span>
-                            <h3 class="font-bold text-gray-800 mt-1">Starter Business Website</h3>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-gray-600 pt-4 border-t border-gray-100">
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>5-Page Responsive Site</span></li>
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>SEO Setup</span></li>
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>Contact Form</span></li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-4 border-t border-gray-100 text-center space-y-3">
-                        <p class="text-xs text-gray-400">Was <span class="line-through">₹ 999</span></p>
-                        <button @click="alert('Starter Offer Claimed!')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow">CLAIM OFFER</button>
-                    </div>
-                </div>
+<div x-data="homePage()"
+     x-effect="document.body.classList.toggle('overflow-hidden', infoModal || offersModal || !!activeNews || !!activeImage)"
+     @keydown.escape.window="closeAll()"
+     class="gg bg-gray-50 text-gray-800 min-h-screen">
 
-                <!-- Card 2: Professional (Featured / Highlighted) -->
-                <div class="bg-white rounded-2xl p-6 shadow-xl border-2 border-blue-600 flex flex-col justify-between relative transform md:-translate-y-2">
-                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full shadow">Most Popular</div>
-                    <div class="space-y-4">
-                        <div class="text-center">
-                            <span class="text-3xl font-black text-blue-600">₹ 1499</span>
-                            <h3 class="font-bold text-gray-900 mt-1">Professional E-Commerce Store</h3>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-gray-600 pt-4 border-t border-gray-100">
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>Up to 50 Products</span></li>
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>Payment Gateway Integration</span></li>
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>Mobile Optimization</span></li>
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>3 Months Support</span></li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-4 border-t border-gray-100 text-center space-y-3">
-                        <p class="text-xs text-gray-400">Was <span class="line-through">₹ 2499</span></p>
-                        <button @click="alert('Professional E-Commerce Offer Claimed!')" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold py-3 rounded-xl text-sm transition shadow-lg">SAVE $1000 NOW</button>
-                    </div>
-                </div>
-
-                <!-- Card 3: Growth -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow-md transition">
-                    <div class="space-y-4">
-                        <div class="text-center">
-                            <span class="text-2xl font-black text-gray-900">₹ 999</span>
-                            <h3 class="font-bold text-gray-800 mt-1">Growth Marketing Bundle</h3>
-                        </div>
-                        <ul class="space-y-2.5 text-xs text-gray-600 pt-4 border-t border-gray-100">
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>Google Ads Setup</span></li>
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>SEO Audit</span></li>
-                            <li class="flex items-center space-x-2"><i data-lucide="check" class="w-4 h-4 text-blue-600"></i><span>Social Media Plan</span></li>
-                        </ul>
-                    </div>
-                    <div class="mt-8 pt-4 border-t border-gray-100 text-center space-y-3">
-                        <p class="text-xs text-gray-400">Was <span class="line-through">₹ 1699</span></p>
-                        <button @click="alert('Growth Bundle Deal Claimed!')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow">GET THIS DEAL</button>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Countdown Timer Banner -->
-            <div class="text-center bg-blue-50 border border-blue-100 rounded-2xl p-4 mb-8">
-                <p class="text-xs font-bold text-gray-500 uppercase tracking-wide">Offer Ends In:</p>
-                <p class="text-xl font-black text-blue-700 mt-1">04 Days : 12 : 34 : 56</p>
-            </div>
-
-            <!-- Why Choose Us Footer inside Modal -->
-            <div class="border-t border-gray-100 pt-6 text-center">
-                <h4 class="text-sm font-bold text-gray-800 mb-4 uppercase tracking-wider">Why Choose GatiGo?</h4>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-gray-600">
-                    <div class="flex items-center justify-center space-x-2 bg-gray-50 p-3 rounded-xl">
-                        <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
-                        <span><strong>Expert Team:</strong> Industry professionals</span>
-                    </div>
-                    <div class="flex items-center justify-center space-x-3 bg-gray-50 p-3 rounded-xl">
-                        <i data-lucide="zap" class="w-4 h-4 text-blue-600"></i>
-                        <span><strong>Fast Delivery:</strong> Quick turnaround</span>
-                    </div>
-                    <div class="flex items-center justify-center space-x-3 bg-gray-50 p-3 rounded-xl">
-                        <i data-lucide="check-circle" class="w-4 h-4 text-blue-600"></i>
-                        <span><strong>Proven Results:</strong> Verified client satisfaction</span>
-                    </div>
-                </div>
-            </div>
-
-        </div>
+  <!-- HERO -->
+  <section class="relative h-[520px] flex items-center bg-gray-900 bg-cover bg-center"
+           style="background-image: linear-gradient(90deg, rgba(10,18,40,.82) 0%, rgba(10,18,40,.45) 60%, rgba(10,18,40,.2) 100%), url('{% static "images/banner1.jpg" %}');">
+    <div class="max-w-7xl w-full mx-auto px-6 pb-10">
+      <h1 class="gg-display text-4xl sm:text-6xl font-extrabold text-white leading-[1.05] max-w-2xl">
+        Every journey across India, booked in one place.
+      </h1>
+      <p class="text-gray-200 text-base sm:text-lg max-w-xl mt-5">
+        Flights, hotels, trains, buses and taxis. Compare, choose your seat and pay without switching apps.
+      </p>
+      <div class="flex flex-wrap gap-3 mt-8">
+        <a href="{% url 'index_view' %}"
+           class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded-full font-bold transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300">Book now</a>
+        <button type="button" @click="offersModal = true"
+                class="bg-amber-400 hover:bg-amber-300 text-gray-900 px-8 py-3 rounded-full font-bold transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-200">🎁 See offers</button>
+      </div>
     </div>
+  </section>
 
-    <!-- Header / Navbar 
-     <header class="bg-white border-b border-gray-200 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <a href="{% url 'home_view' %}" class="">
-                    <img src="{% static 'images/logo.jpg' %}" alt="GatiGo Logo" class="w-10 h-10 rounded-full object-cover shadow-sm">
-                </a>
-                <span class="text-lg font-black text-gray-900 tracking-tight">GatiGo</span>
-            </div>
+  <!-- QUICK SERVICES (overlaps hero) 
+  <section class="max-w-5xl mx-auto px-4 -mt-10 relative z-10">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 grid grid-cols-5 divide-x divide-gray-100">
+      <template x-for="s in services" :key="s.tab">
+        <a :href="serviceUrl(s)"
+           class="flex flex-col items-center gap-1.5 py-4 sm:py-5 hover:bg-blue-50 transition first:rounded-l-2xl last:rounded-r-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <span class="text-2xl sm:text-3xl" x-text="s.emoji" aria-hidden="true"></span>
+          <span class="text-xs sm:text-sm font-semibold text-gray-700" x-text="s.label"></span>
+        </a>
+      </template>
+    </div>
+  </section>-->
 
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold text-gray-700">
-                <a href="{% url 'home_view' %}" class="relative py-2 text-blue-600 transition group">
-                    Home
-                    <span class="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-full"></span>
-                </a>
-                <a href="{% url 'index_view' %}" class="relative py-2 hover:text-blue-600 transition group">
-                    Services
-                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 rounded-full transition-all duration-300 group-hover:w-full"></span>
-                </a>
-                <a href="{% url 'about_view' %}" class="relative py-2 hover:text-blue-600 transition group">
-                    About
-                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 rounded-full transition-all duration-300 group-hover:w-full"></span>
-                </a>
-                <a href="{% url 'contact_view' %}" class="relative py-2 hover:text-blue-600 transition group">
-                    Contact
-                    <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 rounded-full transition-all duration-300 group-hover:w-full"></span>
-                </a>
-            </nav>
-        </div>
-    </header>-->
+  <!-- WHY CHOOSE US -->
+ <!-- WHY CHOOSE US (drop-in replacement: keeps the same Alpine data, show(), URLs and gg-display class) -->
+<style>
+  @keyframes gg-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .gg-bar { transform-origin: left center; animation: gg-grow .9s cubic-bezier(.2,.8,.2,1) both; }
+</style>
 
-    <!-- Hero Section -->
-    <section class="relative bg-cover bg-center bg-gray-900 h-[520px] flex items-center justify-center" style="background-image: url('{% static "images/banner1.jpg" %}');">
-        <div class="absolute inset-0 bg-black/30"></div>
-        <!-- Optional: Add text or content here if your banner is empty -->
-        <div class="relative z-10 text-center text-white">
-            <h1 class="text-4xl font-extrabold">Welcome to GatiGo</h1>
-       </div>
-    </section>
-
-    <!-- Why Choose Us Section -->
-    <section class="max-w-7xl mx-auto px-6 py-20 text-center">
-    <h2 class="text-2xl font-extrabold text-gray-900 tracking-wide mb-12">WHY CHOOSE US?</h2>
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 font-sans text-gray-900 select-none">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
     
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
-        <!-- Competitive Prices -->
-        <div @click="selectFeature('Competitive Prices')" class="flex flex-col items-center space-y-4 p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all duration-300 transform hover:-translate-y-1 active:scale-95 cursor-pointer group">
-            <div class="w-14 h-14 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 rounded-xl flex items-center justify-center text-2xl shadow-inner transition-colors duration-300">
-                <i data-lucide="tag" class="w-6 h-6"></i>
-            </div>
-            <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors">Competitive Prices</h3>
-            <p class="text-sm text-gray-500 max-w-xs">
-                Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum.
-            </p>
-        </div>
+    <!-- Left Column: Title, Bullet Features List & CTA -->
+    <div class="lg:col-span-6 space-y-6">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight leading-tight">
+        Easy GatiGo booking platform offers the following features
+      </h2>
+      
+      <ul class="space-y-3.5 text-xs sm:text-sm text-gray-700 font-medium">
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>A complete calendar &amp; live route engine to manage reservations</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>Our latest high-speed online booking engine, GatiGo Express 3.0</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>Instant UPI, card &amp; Netbanking payment processing via Stripe</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>Ready-to-use print e-tickets and WhatsApp dispatch letters, and more</span>
+        </li>
+      </ul>
 
-        <!-- Secure Booking -->
-        <div @click="selectFeature('Secure Booking')" class="flex flex-col items-center space-y-4 p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all duration-300 transform hover:-translate-y-1 active:scale-95 cursor-pointer group">
-            <div class="w-14 h-14 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 rounded-xl flex items-center justify-center text-2xl shadow-inner transition-colors duration-300">
-                <i data-lucide="shield-check" class="w-6 h-6"></i>
-            </div>
-            <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors">Secure Booking</h3>
-            <p class="text-sm text-gray-500 max-w-xs">
-                Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum.
-            </p>
-        </div>
-
-        <!-- Seamless Experience -->
-        <div @click="selectFeature('Seamless Experience')" class="flex flex-col items-center space-y-4 p-6 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all duration-300 transform hover:-translate-y-1 active:scale-95 cursor-pointer group">
-            <div class="w-14 h-14 bg-blue-50 group-hover:bg-blue-600 group-hover:text-white text-blue-600 rounded-xl flex items-center justify-center text-2xl shadow-inner transition-colors duration-300">
-                <i data-lucide="smile" class="w-6 h-6"></i>
-            </div>
-            <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors">Seamless Experience</h3>
-            <p class="text-sm text-gray-500 max-w-xs">
-                Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum.
-            </p>
-        </div>
+      <div class="pt-2">
+        <a href="{% url 'index_view' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-2xl shadow-lg shadow-blue-500/20 transition active:scale-95">
+          <span>Start Booking Now</span>
+          <span>&rarr;</span>
+        </a>
+      </div>
     </div>
+
+    <!-- Right Column: 16:9 Responsive Video Showcase Wrapper -->
+      <div class="lg:col-span-6">
+  <div class="w-full max-w-[1280px] mx-auto rounded-3xl overflow-hidden shadow-2xl border border-gray-200/80 bg-gray-950">
+    <div class="relative w-full h-0 pb-[56.25%]">
+      <video controls 
+             playsinline 
+             preload="metadata" 
+             class="absolute top-0 left-0 w-full h-full object-cover rounded-3xl">
+        <source src="{% static 'videos/gatio video2.mp4' %}" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+</div>
+
+  </div>
 </section>
 
-    <!-- Explore Maldives / Destination Banner -->
-    <section class="bg-gray-900 text-white py-16 px-6 relative overflow-hidden" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=1600&fit=crop') center/cover;">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
-            <div class="space-y-4 mb-8 md:mb-0">
-                <h2 class="text-3xl font-extrabold">EXPLORE MALDIVES</h2>
-                <p class="text-gray-200 text-sm max-w-md">
-                    Experience crystal clear waters, white sandy beaches, and luxurious overwater bungalows tailored for your dream vacation.
-                </p>
-                <a href="{% url 'index_view' %}" class="inline-block bg-white text-gray-900 px-5 py-2.5 rounded-lg font-bold text-sm shadow hover:bg-gray-100 transition">
-                    Book Now
-                </a>
-            </div>
-             <div class="flex space-x-4">
-    <!-- Image 1 -->
-    <div @click="activeImage = { src: '{% static "images/imp1.jpg" %}', title: 'Mountain Escape', description: 'Experience breathtaking mountain peaks and scenic trails curated for true adventurers.' }" 
-         class="cursor-pointer group transform hover:-translate-y-1 transition-all duration-300 active:scale-95">
-        <img src="{% static 'images/imp1.jpg' %}" alt="Adventure 1" class="w-28 h-36 object-cover rounded-xl shadow-lg border-2 border-white/20 group-hover:border-blue-500 group-hover:shadow-xl transition-all">
+  <!-- ADVERTISEMENT -->
+  <section class="max-w-7xl mx-auto px-6 pb-16">
+    <div class="relative w-full h-40 sm:h-52 md:h-60 rounded-3xl overflow-hidden shadow-sm border border-gray-200 bg-gradient-to-r from-blue-600 to-indigo-700">
+      <!-- Fallback copy: only visible if the banner image is missing -->
+      <div class="absolute inset-0 flex flex-col justify-center px-8 text-white">
+        <p class="gg-display text-2xl sm:text-3xl font-extrabold">Festive travel offers are live</p>
+        <p class="text-blue-100 text-sm mt-1">Tap to see this week's promo codes.</p>
+      </div>
+      <span class="absolute top-3 right-3 z-20 bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded">Ad</span>
+      <button type="button" @click="offersModal = true" aria-label="View special travel offers"
+              class="group absolute inset-0 z-10 block w-full h-full focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white">
+        <img src="{% static 'images/fest banner.jpg' %}" alt="S
+        
+        
+        pecial travel offers" onerror="this.style.display='none'"
+             class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500">
+      </button>
     </div>
+  </section>
 
-    <!-- Image 2 -->
-    <div @click="activeImage = { src: '{% static "images/imp2.jpg" %}', title: 'Coastal Horizon', description: 'Relax by pristine blue waters and explore serene coastal hideaways.' }" 
-         class="cursor-pointer group transform hover:-translate-y-1 transition-all duration-300 active:scale-95">
-        <img src="{% static 'images/imp2.jpg' %}" alt="Adventure 2" class="w-28 h-36 object-cover rounded-xl shadow-lg border-2 border-white/20 group-hover:border-blue-500 group-hover:shadow-xl transition-all">
+  <!-- EXPLORE / GALLERY -->
+  <section class="relative text-white py-16 px-6 overflow-hidden"
+           style="background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url('https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=1600&fit=crop') center/cover #111827;">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+      <div class="space-y-4 max-w-md">
+        <h2 class="gg-display text-4xl font-extrabold">Explore the Maldives</h2>
+        <p class="text-gray-200 text-sm leading-relaxed">Crystal-clear water, white sand and overwater bungalows, planned around your dream holiday.</p>
+        <a href="{% url 'index_view' %}"
+           class="inline-block bg-white text-gray-900 px-6 py-2.5 rounded-lg font-bold text-sm shadow hover:bg-gray-100 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60">Plan this trip</a>
+      </div>
+      <div class="flex gap-3 sm:gap-4">
+        <template x-for="g in gallery" :key="g.title">
+          <button type="button" @click="activeImage = g" :aria-label="'View ' + g.title"
+                  class="group bg-gray-700 rounded-xl hover:-translate-y-1 transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400">
+            <img :src="g.src" :alt="g.title" onerror="this.style.opacity=0"
+                 class="w-24 h-32 sm:w-28 sm:h-36 object-cover rounded-xl shadow-lg border-2 border-white/20 group-hover:border-blue-400 transition">
+          </button>
+        </template>
+      </div>
     </div>
+  </section>
 
-    <!-- Image 3 -->
-    <div @click="activeImage = { src: '{% static "images/imp3.jpg" %}', title: 'Urban Metropolis', description: 'Dive into the heart of vibrant cityscapes, nightlife, and historic architecture.' }" 
-         class="cursor-pointer group transform hover:-translate-y-1 transition-all duration-300 active:scale-95">
-        <img src="{% static 'images/imp3.jpg' %}" alt="Adventure 3" class="w-28 h-36 object-cover rounded-xl shadow-lg border-2 border-white/20 group-hover:border-blue-500 group-hover:shadow-xl transition-all">
-    </div>
-</div>
-        </div>
-    </section>
-
-    <!-- Feature News Section -->
+  <!-- NEWS -->
+<style>
+  .news-overlay {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
   
-    <div x-data="{ open: false, title: '', content: '' }" 
-     @open-news.window="open = true; title = $event.detail.title; content = $event.detail.content"
-     @keydown.escape.window="open = false"
-     x-show="open" 
-     class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-     style="display: none;">
+  .news-popup {
+    animation: newsPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes newsPop {
+    0% {
+      opacity: 0;
+      transform: scale(0.95) translateY(12px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+</style>
+
+<section x-data="{ 
+    activeNews: null,
+    news: [
+        {
+            tag: 'Railways',
+            date: 'Oct 12, 2026',
+            readTime: '3 min read',
+            title: 'New Vande Bharat Express Routes Announced for Festive Season',
+            summary: 'Indian Railways expands high-speed rail corridors across major South and West routes for peak travel.',
+            content: 'To handle extra passenger volume during the upcoming festive rush, Indian Railways is introducing several new Vande Bharat trains. These trains feature upgraded executive seating, faster travel times, and real-time tracking integrated directly into GatiGo.',
+            author: 'GatiGo Newsroom'
+        },
+        {
+            tag: 'Fare Alerts',
+            date: 'Oct 10, 2026',
+            readTime: '2 min read',
+            title: 'Zero Convenience Fees Implemented on All UPI Train Bookings',
+            summary: 'Book your train seats without extra checkout markups using direct UPI payment gateways.',
+            content: 'GatiGo has partnered with major payment providers to eliminate hidden processing fees on all UPI transactions. Passengers can now enjoy transparent fare breakdowns with guaranteed zero markup at final checkout.',
+            author: 'Product Team'
+        },
+        {
+            tag: 'Travel Tips',
+            date: 'Oct 08, 2026',
+            readTime: '4 min read',
+            title: 'Instant WhatsApp Boarding Pass & PNR Notifications Now Live',
+            summary: 'Receive live platform changes, train delay updates, and downloadable PDF e-tickets on mobile.',
+            content: 'Never search through emails again. Our new WhatsApp Concierge service automatically sends downloadable A4 PDF tickets, platform change alerts, and live delay notifications directly to your phone upon booking confirmation.',
+            author: 'GatiGo Support'
+        }
+    ]
+}" class="max-w-7xl mx-auto px-6 py-20 select-none">
+
+  <!-- Section Title -->
+  <h2 class="gg-display text-3xl font-extrabold text-gray-900 mb-10 text-center">Travel news and updates</h2>
+
+  <!-- News Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <template x-for="n in news" :key="n.title">
+      <button type="button" 
+              @click="activeNews = n"
+              class="text-left bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-1 transition duration-200 active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full" x-text="n.tag"></span>
+          <h3 class="font-bold text-gray-900 mt-4 text-lg leading-snug" x-text="n.title"></h3>
+          <p class="text-xs text-gray-500 mt-2 line-clamp-2" x-text="n.summary"></p>
+        </div>
+        <p class="text-sm text-blue-600 font-medium mt-4">Read more &rarr;</p>
+      </button>
+    </template>
+  </div>
+
+  <!-- Pop-Up Modal -->
+  <div x-show="activeNews" 
+       x-transition.opacity 
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 news-overlay" 
+       style="display: none;">
     
-    <div @click.outside="open = false" class="bg-white rounded-3xl max-w-lg w-full p-6 relative shadow-2xl">
-        <div class="flex justify-between items-center mb-4">
-            <span class="text-xs font-bold text-blue-600 uppercase bg-blue-50 px-3 py-1 rounded-full">News & Updates</span>
-            <button @click="open = false" class="text-gray-400 hover:text-gray-600 font-bold text-xl px-2">&times;</button>
+    <div @click.away="activeNews = null" 
+         class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl border border-gray-100 text-left relative overflow-hidden news-popup">
+      
+      <!-- Close Button -->
+      <button @click="activeNews = null" 
+              class="absolute top-5 right-5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full w-8 h-8 flex items-center justify-center font-bold text-xs transition">
+        ✕
+      </button>
+
+      <!-- Tag & Metadata -->
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full" x-text="activeNews?.tag"></span>
+        <span class="text-xs text-gray-400 font-medium" x-text="activeNews?.date + ' • ' + activeNews?.readTime"></span>
+      </div>
+
+      <!-- Article Title -->
+      <h3 class="text-2xl font-black text-gray-950 leading-snug mb-4" x-text="activeNews?.title"></h3>
+
+      <!-- Content Body -->
+      <div class="border-t border-gray-100 pt-4">
+        <p class="text-xs sm:text-sm text-gray-600 font-medium leading-relaxed" x-text="activeNews?.content"></p>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-gray-400">Published by</span>
+          <p class="text-xs font-bold text-gray-900" x-text="activeNews?.author"></p>
         </div>
         
-        <h3 class="text-xl font-black text-gray-900 mb-3" x-text="title"></h3>
-        <p class="text-gray-600 text-sm leading-relaxed mb-6" x-text="content"></p>
-        
-        <button @click="open = false" class="w-full bg-gray-900 text-white py-3 rounded-2xl font-bold hover:bg-gray-800 transition">
-            Close Article
+        <button @click="activeNews = null" class="px-5 py-2.5 bg-gray-950 text-white text-xs font-extrabold rounded-xl hover:bg-gray-800 transition active:scale-95">
+          Close Article
         </button>
+      </div>
+
     </div>
-</div>
+  </div>
 
-    <!-- Testimonials Section -->
-      <section class="bg-gray-100 py-16 px-6">
-    <div class="max-w-7xl mx-auto text-center">
-        <h2 class="text-2xl font-extrabold text-gray-900 mb-10">Testimonials</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            <!-- Testimonial 1 -->
-            <div @click="selectFeature('Testimonial by Sarah Jenkins')" class="bg-white p-6 rounded-xl shadow border text-left space-y-4 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-lg hover:border-blue-200 active:scale-95 cursor-pointer group flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center space-x-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40" x="0" y="0" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512" xml:space="preserve"><g><path fill="#cbe2ff" d="m256.025 483.334 101.429-25.614c57.895-48.074 94.771-120.586 94.771-201.719 0-125.144-87.711-229.801-205.012-255.852C109.897 4.78 0 117.556 0 256c0 71.112 29 135.446 75.812 181.836z" opacity="1" data-original="#cbe2ff"></path><path fill="#bed8fb" d="M446.914 256c0 83.915-40.381 158.391-102.765 205.079l92.031-23.241C482.995 391.448 512 327.114 512 256 512 114.615 397.385 0 256 0c-11.024 0-21.886.698-32.543 2.05C349.476 18.038 446.914 125.64 446.914 256" opacity="1" data-original="#bed8fb"></path><path fill="#365e7d" d="M319.621 96.952c0-13.075-10.599-23.674-23.674-23.674h-81.582c-30.091 0-54.485 24.394-54.485 54.485v60.493h192.209v-59.635c0-13.075-10.599-23.674-23.674-23.674h-.798a7.995 7.995 0 0 1-7.996-7.995" opacity="1" data-original="#365e7d"></path><path fill="#2b4d66" d="M328.415 104.947h-.798a7.996 7.996 0 0 1-7.996-7.996c0-13.075-10.599-23.674-23.674-23.674h-8.945v114.978h65.086V128.62c.001-13.073-10.599-23.673-23.673-23.673" opacity="1" data-original="#2b4d66"></path><path fill="#4a80aa" d="M425.045 372.355a56.76 56.76 0 0 0-22.79-13.745l-69.891-22.128-76.348-2.683-76.38 2.683-69.891 22.128c-23.644 7.486-39.713 29.428-39.713 54.229v19.094c44.789 47.328 107.451 77.568 177.183 79.92 78.128-17.353 143.129-69.576 177.83-139.498" opacity="1" data-original="#4a80aa"></path><path fill="#407093" d="M441.968 431.932v-19.094c0-17.536-8.04-33.635-21.105-44.213-37.111 75.626-110.422 130.268-197.346 141.317a258 258 0 0 0 32.026 2.057 274 274 0 0 0 30.824-1.782c61.031-7.212 115.485-35.894 155.601-78.285" opacity="1" data-original="#407093"></path><path fill="#e4f6ff" d="M261.796 508.168c15.489-30.751 55.822-118.067 44.321-172.609l-50.101-19.499-50.148 19.5c-11.856 56.225 31.37 147.277 45.681 175.29a259 259 0 0 0 10.247-2.682" opacity="1" data-original="#e4f6ff"></path><path fill="#e28086" d="m288.197 483.789-20.314-79.917h-23.767l-20.264 79.699 25.058 27.897a260 260 0 0 0 18.81-5.057z" opacity="1" data-original="#e28086"></path><path fill="#dd636e" d="M249.302 511.905c2.075.054 4.154.091 6.241.095 2.415-.004 4.822-.046 7.222-.113l12.907-14.259a254 254 0 0 1-31.309 8.779z" opacity="1" data-original="#dd636e"></path><path fill="#ffddce" d="M298.774 328.183v-45.066h-85.58v45.066c0 23.632 42.79 49.446 42.79 49.446s42.79-25.814 42.79-49.446" opacity="1" data-original="#ffddce"></path><path fill="#ffddce" d="M352.089 180.318H335.73c-9.098 0-16.473-7.375-16.473-16.473v-9.015c0-11.851-11.595-20.23-22.847-16.511a128.8 128.8 0 0 1-80.823.006l-.031-.01c-11.252-3.717-22.845 4.662-22.845 16.512v9.019c0 9.098-7.375 16.473-16.473 16.473H159.88v26.938c0 6.883 5.58 12.464 12.464 12.464 2.172 0 3.939 1.701 4.076 3.869 2.628 41.668 37.235 74.654 79.565 74.654s76.937-32.986 79.565-74.654c.137-2.167 1.904-3.869 4.076-3.869 6.883 0 12.464-5.58 12.464-12.464v-26.939z" opacity="1" data-original="#ffddce"></path><path fill="#ffcbbe" d="M335.73 180.318c-9.098 0-16.473-7.375-16.473-16.473v-9.015c0-11.851-11.595-20.23-22.847-16.511a129 129 0 0 1-9.407 2.707v88.972c-.438 28.948-16.3 54.142-39.725 67.758a81 81 0 0 0 8.706.486c42.33 0 76.937-32.986 79.565-74.654.137-2.167 1.904-3.869 4.076-3.869 6.883 0 12.464-5.58 12.464-12.464v-26.938z" opacity="1" data-original="#ffcbbe"></path><g fill="#f4fbff"><path d="m213.194 316.06-33.558 27.267 35.192 43.513a11.657 11.657 0 0 0 15.605.594l26.465-22.107zM298.79 316.06l-41.892 49.267 24.874 21.268a11.66 11.66 0 0 0 15.651-.453l34.94-42.815z" fill="#000000" opacity="1" data-original="#000000"></path></g><path fill="#365e7d" d="m213.194 316.06-49.256 24.199a7.46 7.46 0 0 0-3.341 10.117l9.65 18.71a12.53 12.53 0 0 1-2.282 14.61l-6.004 5.993c-3.338 3.332-4.537 8.255-3.067 12.737 11.651 35.517 67.725 89.828 88.946 109.478q2.14.057 4.29.08c-15.389-29.933-69.922-143.655-38.936-195.924M344.019 383.695a12.53 12.53 0 0 1-2.282-14.61l9.65-18.71a7.46 7.46 0 0 0-3.341-10.117L298.79 316.06c30.978 52.255-23.517 165.929-38.923 195.9q2.172-.037 4.335-.109c21.265-19.695 77.248-73.94 88.888-109.424 1.47-4.482.271-9.405-3.067-12.737z" opacity="1" data-original="#365e7d"></path><path fill="#dd636e" d="m256.898 365.327-26.06 21.764 13.278 16.781h23.767l13.279-17.771z" opacity="1" data-original="#dd636e"></path></g></svg>
-                        <div>
-                            <h4 class="font-bold text-sm text-gray-900 group-hover:text-blue-600 transition-colors">Sarah Jenkins</h4>
-                            <p class="text-xs text-gray-400">Frequent Traveler</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-600 mt-4">"GatiGo made booking my bus and hotel accommodations so effortless. Highly recommended!"</p>
-                </div>
-            </div>
-
-            <!-- Testimonial 2 -->
-            <div @click="selectFeature('Testimonial by Alex Rodriguez')" class="bg-white p-6 rounded-xl shadow border text-left space-y-4 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-lg hover:border-blue-200 active:scale-95 cursor-pointer group flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center space-x-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40" x="0" y="0" viewBox="0 0 128 128" style="enable-background:new 0 0 512 512" xml:space="preserve"><g><circle cx="64" cy="64" r="64" fill="#ee4b68" opacity="1" data-original="#ee4b68"></circle><path fill="#ee4b68" d="M128 64c0 23.9-13.1 44.7-32.4 55.7-2.7 1.5-5.5 2.9-8.5 4-.7.3-1.4.5-2.1.8-6.6 2.3-13.6 3.5-21 3.5-1.2 0-2.4 0-3.6-.1-.4 0-.8-.1-1.2-.1-.8 0-1.5-.1-2.2-.2h-.1c-1.1-.1-2.2-.3-3.2-.4-3.4-.6-6.8-1.4-10-2.5-.9-.3-1.8-.6-2.7-1-.1 0-.2-.1-.3-.1-.7-.3-1.3-.5-2-.8-1.4-.6-2.8-1.3-4.2-2-12.6-6.6-22.8-17.2-28.7-30.2C2 82.5 0 73.5 0 64 0 28.7 28.7 0 64 0s64 28.7 64 64" opacity="1" data-original="#ee4b68"></path><path fill="#343843" d="M101.8 91.1c-26.9 21.5-48.8 21.5-75.6 0 9.9-17.5 10.7-36.8 13-57.7 1.1-13.6 10.9-22.1 24.5-22.1h.5c13.7.1 23.4 8.5 24.5 22.1 2.4 20.9 3.2 40.2 13.1 57.7" opacity="1" data-original="#343843"></path><ellipse cx="43.1" cy="47.3" fill="#f8cfa3" rx="4.2" ry="7.9" transform="rotate(-12.84 43.169 47.303)" opacity="1" data-original="#f8cfa3"></ellipse><path fill="#f1b97c" d="M44.4 53.3c-1 0-2.9-2-3.7-5.5-.8-3.6.1-6.4 1.1-6.6h.1c1 0 2.9 2 3.7 5.5.4 1.8.4 3.6.1 4.9-.3.9-.7 1.6-1.1 1.7z" opacity="1" data-original="#f1b97c"></path><ellipse cx="84.9" cy="47.3" fill="#f8cfa3" rx="7.9" ry="4.2" transform="rotate(-77.17 84.857 47.262)" opacity="1" data-original="#f8cfa3"></ellipse><path fill="#f1b97c" d="M83.6 53.3h-.1c-.4-.1-.9-.8-1.1-1.7-.4-1.4-.3-3.1.1-4.9.8-3.6 2.9-5.7 3.9-5.5s1.9 3 1.1 6.6c-1 3.6-2.9 5.5-3.9 5.5" opacity="1" data-original="#f1b97c"></path><path fill="#e7e7e8" d="m50.4 77.9 1.4-6.3 2.3-1.2 19.9-.2 4.4 5.9-1.1 1.8z" opacity="1" data-original="#e7e7e8"></path><path fill="#f1b97c" d="M108.5 100.4v9.5C97 121.1 81.3 128 64 128s-33-6.9-44.5-18v-9.5c1.2-13.2 9.3-15 13-15.1 2.1-.1 4.1-.3 6.1-.8 15.7-3.9 15.8-13.4 15.8-13.4v-9h19.2v9s.1 9.5 15.8 13.4c2 .5 4 .7 6.1.8 3.7.1 11.8 1.9 13 15" opacity="1" data-original="#f1b97c"></path><path fill="#e9bb06" d="M108.5 100.4v9.5C97 121.1 81.3 128 64 128s-33-6.9-44.5-18v-9.5c1.2-13.2 9.3-15 13-15.1 2.1-.1 4.1-.3 6.1-.8 6.7-1.7 10.6-4.4 12.8-6.9l4 8.4L64 107l10-22.9 3.4-5.6c2.3 2.3 6.1 4.6 12.1 6.1 2 .5 4 .7 6.1.8 3.6.1 11.7 1.9 12.9 15" opacity="1" data-original="#e9bb06"></path><path fill="#f8cfa3" d="M85.2 44.7c0 12.8-9.5 28.2-21.2 28.2S42.8 57.5 42.8 44.7 52.3 21.6 64 21.6s21.2 10.3 21.2 23.1" opacity="1" data-original="#f8cfa3"></path><path fill="#e7e7e8" d="M76 80.3c-2.3 14.3-10.9 28.9-11.9 30.6 0 .1-.1.1-.2 0-1-1.7-9.6-16.3-11.9-30.6l1.3-.4 1.9 1.5 1.7 2.5s3.7 10.9 7 18.9c3.4-8 7-18.9 7-18.9l1.7-2.5 1.9-1.5z" opacity="1" data-original="#e7e7e8"></path><path fill="#fcfcfc" d="m85.2 84.2 1 7.7s-3.4-5.1-7-8.7c-2.3-2.4-6.2-2.2-8.2.5 0 0 0 .1-.1.1 0 0 .5-1.8 3.2-5.1.7-.8 1.1-1.7 1.2-2.6.3-1.9-.3-3.9-1.9-5.1v-1.3c1.5.4 3.4 1.2 5.4 2.9 3.6 3 5.8 7.2 6.4 11.6M57 83.8s0-.1-.1-.1c-2-2.7-5.9-2.9-8.2-.5-3.5 3.7-7 8.7-7 8.7l1-7.7c.6-4.5 2.8-8.6 6.2-11.6 2-1.7 3.8-2.5 5.4-2.9V71c-1.5 1.2-2.2 3.2-1.9 5.1.2.9.6 1.8 1.2 2.6 2.9 3.3 3.4 5.1 3.4 5.1" opacity="1" data-original="#fcfcfc"></path><path fill="#343843" d="m89.7 48.7.6-.6c-.4-3.5-.7-7-1.1-10.5-1-1.3-2-2.5-2.7-3.6l-3.2-5.6-9.7-11.9-8.7-5.3h-1.2c-13.6.1-23.4 8.5-24.5 22.1-.4 3.9-.8 7.8-1.2 11.6 6.8-3.4 14.1-9.7 18.1-21.6 8.8 26.2 33.6 25.4 33.6 25.4" opacity="1" data-original="#343843"></path><g fill="#454652"><path d="M78.7 41.4c1 .5 3.5 1.8 8.6 2.8-1.3-.5-4.7-1.5-8.7-3.7 3.7 1.7 5.7 2.1 8 2.6-1.2-.4-4.4-1.4-8.1-3.5 3.6 1.7 5.6 2 7.4 2.3-1.1-.4-4.1-1.3-7.5-3.2 3.4 1.6 5.4 1.9 6.8 2.1-1.3-.5-4.1-1.3-8-3.7 3.4 1.9 6 2.4 8.1 2.8-1.3-.5-4-1.3-7.7-3.6 3.6 2 6.5 2.4 7.7 2.7-1.6-.6-3.9-1.3-7.3-3.4 3.2 1.7 5.8 2.2 7.3 2.5-2.3-.9-3.7-1.3-7-3.3 3.1 1.7 5.1 2 7 2.4-7.5-3-13.4-7.3-16.9-14.9-.1-.3-.3-.5-.3-.7-.1-.2-.1-.3-.1-.3s0 .1.1.3c.6 2.7 2.3 5.7 3.1 6.7-1.2-1.4-3.4-5-4-6.9.2 1.6 1.4 4.7 3.3 7.4-2-2.5-3.7-5.8-4.3-7.4.3 1.6 1.4 4.6 3.5 7.8-2.2-2.9-3.9-6.1-4.5-7.7.2 1.4 1.3 4.7 3.7 8.2-2.4-3.2-4-6.2-4.7-8.1.2 1.4 1.2 4.1 2.5 6.3-1.8-2.6-3.1-5.4-3.6-6.9.3 1.5 1.3 4.4 2.7 6.8-1.9-2.8-3.3-5.8-3.9-7.4.3 1.6 1.5 4.8 3 7.4-1.5-2.3-3.3-5.6-4.1-8 .3 1.6 1.5 5.1 3.3 8-1.6-2.4-3.5-5.9-4.4-8.5 1 5.5 8.3 22 28.3 26-1.9-.6-5.1-1.5-9.3-3.9M51.3 28.3c.9-2.2 1.3-3.9 1.5-6.2-.7 2.6-1 3.7-2.1 6 .9-2.1 1.2-3.7 1.4-5.9-.7 2.6-.9 3.4-2 5.7.8-2 1.1-3.4 1.3-5.7-1.8 6.2-4.5 11.7-11.1 14.8 1.3-.3 3.7-1.6 5.2-3-1.2 1.2-3.8 3.1-5.1 3.7 1.2-.3 3.4-1.4 5.5-3.2-1.9 1.9-4.3 3.4-5.4 3.9 1.3-.3 3.5-1.4 5.8-3.4-2 1.9-4.3 3.5-5.7 4.1 1.4-.4 3.7-1.5 6.1-3.6-1 .9 5.8-3.7 6.7-13.5-.6 3-1 4.1-2.1 6.3" fill="#000000" opacity="1" data-original="#000000"></path></g></g></svg>
-                        <div>
-                            <h4 class="font-bold text-sm text-gray-900 group-hover:text-blue-600 transition-colors">Alex Rodriguez</h4>
-                            <p class="text-xs text-gray-400">Explorer</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-600 mt-4">"The UI is clean, extremely fast, and the customer support is top-notch. Great experience overall."</p>
-                </div>
-            </div>
-
-            <!-- Testimonial 3 -->
-            <div @click="selectFeature('Testimonial by Priya Sharma')" class="bg-white p-6 rounded-xl shadow border text-left space-y-4 transition-all duration-300 transform hover:-translate-y-1.5 hover:shadow-lg hover:border-blue-200 active:scale-95 cursor-pointer group flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center space-x-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="40" height="40" x="0" y="0" viewBox="0 0 512 512" style="enable-background:new 0 0 512 512" xml:space="preserve"><g><path fill="#352120" d="M421.29 490.56H74.62C31.22 380.27 114.87 262.1 118 100.66l303.34 144.5z" opacity="1" data-original="#352120"></path><path fill="#feb4a9" d="M317.25 483.38H194c2.12-21.62 5.32-53.93 8.52-86.51 3.36-34.23 6.76-68.76 9-91.49h100.3c.39 12.61 1 34.19 1.79 58.42 1.32 43.64 2.92 95.88 3.64 119.58" opacity="1" data-original="#feb4a9"></path><path fill="#fcf4e8" d="M475.19 512H31.77a91.72 91.72 0 0 1 66.89-88.28l91.2-23.54 12.64-3.26c-7.93 67-3.4 76.14 34.66 77.47 53.19 0 75.65-28.75 77.46-77.47L322 399l86.22 24.7a91.73 91.73 0 0 1 66.97 88.3" opacity="1" data-original="#fcf4e8"></path><path fill="#f47d71" d="M313.61 363.8c-27 22.26-60.17 35.58-92.27 35.58a72.5 72.5 0 0 1-18.83-2.51c3.36-34.23 6.76-68.76 9-91.49h100.31c.39 12.62 1.04 34.19 1.79 58.42" opacity="1" data-original="#f47d71"></path><path fill="#feb4a9" d="M372.49 210.24c0 86.16-78.29 154.83-151.14 154.83-56.88 0-106.48-68-106.48-154.13s52.84-149.21 125.7-149.21 131.92 62.35 131.92 148.51" opacity="1" data-original="#feb4a9"></path><ellipse cx="166.39" cy="196.2" fill="#352120" rx="11.88" ry="18.07" opacity="1" data-original="#352120"></ellipse><ellipse cx="267.5" cy="196.2" fill="#352120" rx="11.88" ry="18.07" opacity="1" data-original="#352120"></ellipse><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.89"><path stroke="#352120" d="M130.72 148.9c18.54-8.63 35-7.3 49 5.27M244.91 148.9c18.53-8.63 35-7.3 49 5.27" opacity="1" data-original="#352120"></path><path stroke="#f44945" d="M189.08 291.69s25.57 3.29 55.73-8.93" opacity="1" data-original="#f44945"></path></g><path fill="#f44945" d="M197.66 299.71a15 15 0 0 1 2.83-.7c1-.16 1.9-.27 2.85-.34 1.88-.16 3.75-.13 5.62-.18l5.62-.11c1.9 0 3.77-.09 5.76 0h.26a3.56 3.56 0 0 1 3.4 3.72 3.61 3.61 0 0 1-1.78 2.91 26 26 0 0 1-6.17 2.57 34.7 34.7 0 0 1-6.52 1.18 28 28 0 0 1-6.59-.09 20.6 20.6 0 0 1-3.25-.73 16 16 0 0 1-3.23-1.45 3.62 3.62 0 0 1-1.29-5 3.52 3.52 0 0 1 1.78-1.53z" opacity="1" data-original="#f44945"></path><path fill="#ff648c" d="M490 512H336.84V399l86.22 24.7A91.73 91.73 0 0 1 490 512M180.09 400.13 165.35 512H22a91.72 91.72 0 0 1 66.89-88.28z" opacity="1" data-original="#ff648c"></path><path fill="#543838" d="M299.62 97.94S296.35 221 376.83 221.18c31.09 131.2-32.41 232.51-32.41 232.51s64.1 21.43 119.62 0c0 0-29.71-211-37.88-302.62-7.72-86.49-39.68-124.79-113.86-136.23C197.62-2.85 166.39 70 166.39 70z" opacity="1" data-original="#543838"></path><path fill="#feb4a9" d="M410.31 208.79c0 24.7-19.43 46.88-40.31 46.88s-35.33-22.18-35.33-46.88 16.93-42.57 37.82-42.57 37.82 17.87 37.82 42.57" opacity="1" data-original="#feb4a9"></path><path fill="#fcf4e8" d="M203.34 388.37c-2.53 34.78 95.77 30.92 111 0l2.9 9.25V479H190.63z" opacity="1" data-original="#fcf4e8"></path><circle cx="372.8" cy="252.53" r="9.08" fill="#ffffff" opacity="1" data-original="#ffffff"></circle><path fill="#543838" d="M312.3 14.84s-45.51-22-141-12.4-111.9 130.05-53.17 151.85c.26-21-.84-37.77 6.39-53.24 0 0 4 47.16 70 37-6.5-17.4-8.44-33.53 4.16-45.55 0 0 2 51 70.4 48.55-5.44-18.2-5.46-33.36 1.15-44.8 1.82 19.82 28.37 48.12 64.32 79.65z" opacity="1" data-original="#543838"></path></g></svg>
-                        <div>
-                            <h4 class="font-bold text-sm text-gray-900 group-hover:text-blue-600 transition-colors">Priya Sharma</h4>
-                            <p class="text-xs text-gray-400">Backpacker</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-gray-600 mt-4">"Found amazing deals on routes I couldn't find anywhere else. Will definitely use again."</p>
-                </div>
-            </div>
-
-        </div>
-    </div>
 </section>
 
-    <!-- Footer (Dark Teal Theme) -->
-    <footer class="bg-[#0b2b2c] text-white pt-12 pb-6 mt-auto">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 pb-10 border-b border-teal-900">
-            <div class="space-y-4">
-                <div class="flex items-center space-x-3">
-                    <img src="{% static 'images/logo.jpg' %}" alt="Logo" class="w-10 h-10 rounded-full object-cover border border-teal-700">
-                    <span class="text-xl font-bold tracking-tight">GatiGo</span>
+  <!-- TESTIMONIALS (single section; the duplicate was removed) -->
+  <section class="bg-white border-y border-gray-100 py-20 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12 max-w-xl mx-auto">
+        <h2 class="gg-display text-3xl font-extrabold text-gray-900">What travelers say</h2>
+        <p class="text-gray-500 mt-2">Smooth, reliable journeys for travelers across India.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <template x-for="t in testimonials" :key="t.name">
+          <figure class="group relative flex flex-col justify-between bg-gray-50 p-8 rounded-3xl border border-gray-100 hover:bg-white hover:shadow-xl hover:-translate-y-1 transition duration-300">
+            <span class="absolute top-4 right-6 text-6xl font-serif text-gray-200 select-none" aria-hidden="true">&ldquo;</span>
+            <div>
+              <div class="text-amber-400 text-sm tracking-wider mb-4" role="img" aria-label="5 out of 5 stars">★★★★★</div>
+              <blockquote class="text-gray-700 leading-relaxed relative z-10" x-text="t.text"></blockquote>
+            </div>
+            <figcaption class="flex items-center justify-between border-t border-gray-200 pt-5 mt-8">
+              <div class="flex items-center gap-3">
+                <div class="relative w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 font-black flex items-center justify-center overflow-hidden ring-2 ring-white">
+                  <span x-text="t.name.charAt(0)"></span>
+                  <img :src="t.img" :alt="t.name" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover">
                 </div>
-                   <div class="flex space-x-3">
-                      <a href="#" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center font-bold hover:bg-[#1877F2] hover:text-white hover:shadow-lg hover:shadow-[#1877F2]/50 transition-all duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="30" height="30" x="0" y="0" viewBox="0 0 100 100" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path fill="#1877f2" d="M50 2.5c-58.892 1.725-64.898 84.363-7.46 95h14.92c57.451-10.647 51.419-93.281-7.46-95" opacity="1" data-original="#1877f2"></path><path fill="#f1f1f1" d="M57.46 64.104h11.125l2.117-13.814H57.46v-8.965c0-3.779 1.85-7.463 7.781-7.463h6.021V22.101c-12.894-2.323-28.385-1.616-28.722 17.66V50.29H30.417v13.814H42.54V97.5h14.92z" opacity="1" data-original="#f1f1f1"></path></g></svg>
-                     </a>
-
-                      <a href="#" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center font-bold hover:bg-gradient-to-tr hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white hover:shadow-lg hover:shadow-[#DD2A7B]/50 transition-all duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="30" height="30" x="0" y="0" viewBox="0 0 152 152" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><linearGradient id="a" x1="22.26" x2="129.74" y1="22.26" y2="129.74" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fae100"></stop><stop offset=".15" stop-color="#fcb720"></stop><stop offset=".3" stop-color="#ff7950"></stop><stop offset=".5" stop-color="#ff1c74"></stop><stop offset="1" stop-color="#6c1cd1"></stop></linearGradient><g data-name="Layer 2"><g data-name="03.Instagram"><rect width="152" height="152" fill="url(#a)" rx="76" opacity="1" data-original="url(#a)"></rect><g fill="#fff"><path d="M133.2 26c-11.08 20.34-26.75 41.32-46.33 60.9S46.31 122.12 26 133.2q-1.91-1.66-3.71-3.46A76 76 0 1 1 129.74 22.26q1.8 1.8 3.46 3.74" opacity="1" fill="#00000010" data-original="#00000010" class=""></path><path d="M94 36H58a22 22 0 0 0-22 22v36a22 22 0 0 0 22 22h36a22 22 0 0 0 22-22V58a22 22 0 0 0-22-22m15 54.84A18.16 18.16 0 0 1 90.84 109H61.16A18.16 18.16 0 0 1 43 90.84V61.16A18.16 18.16 0 0 1 61.16 43h29.68A18.16 18.16 0 0 1 109 61.16z" fill="#000000" opacity="1" data-original="#000000"></path><path d="m90.59 61.56-.19-.19-.16-.16A20.16 20.16 0 0 0 76 55.33 20.52 20.52 0 0 0 55.62 76a20.75 20.75 0 0 0 6 14.61 20.2 20.2 0 0 0 14.42 6 20.73 20.73 0 0 0 14.55-35.05M76 89.56A13.56 13.56 0 1 1 89.37 76 13.46 13.46 0 0 1 76 89.56M102.43 54.38a4.88 4.88 0 0 1-4.85 4.92 4.8 4.8 0 0 1-3.42-1.43 4.93 4.93 0 0 1 3.43-8.39 4.82 4.82 0 0 1 3.09 1.12l.1.1a3 3 0 0 1 .44.44l.11.12a4.92 4.92 0 0 1 1.1 3.12" fill="#000000" opacity="1" data-original="#000000"></path></g></g></g></g></svg>
-                      </a>
-
-                      <a href="#" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center font-bold hover:bg-emerald-500 hover:text-white hover:shadow-lg hover:shadow-emerald-500/50 transition-all duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="30" height="30" x="0" y="0" viewBox="0 0 682 682.667" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path fill-rule="evenodd" d="M544.387 93.008C484.512 33.063 404.883.035 320.05 0 145.246 0 2.98 142.262 2.91 317.113c-.024 55.895 14.577 110.457 42.331 158.551L.25 640l168.121-44.102c46.324 25.27 98.477 38.586 151.55 38.602h.134c174.785 0 317.066-142.273 317.133-317.133.035-84.742-32.922-164.418-92.801-224.36M320.05 580.94h-.11c-47.296-.02-93.683-12.73-134.16-36.742l-9.62-5.715-99.766 26.172 26.628-97.27-6.27-9.972c-26.386-41.969-40.32-90.476-40.296-140.281.055-145.332 118.305-263.57 263.7-263.57 70.406.023 136.59 27.476 186.355 77.3s77.156 116.051 77.133 186.485C583.582 462.69 465.34 580.94 320.05 580.94m144.586-197.418c-7.922-3.968-46.883-23.132-54.149-25.78-7.258-2.645-12.547-3.962-17.824 3.968-5.285 7.93-20.469 25.781-25.094 31.066-4.625 5.29-9.242 5.953-17.168 1.985-7.925-3.965-33.457-12.336-63.726-39.332-23.555-21.012-39.457-46.961-44.082-54.89-4.617-7.938-.04-11.813 3.476-16.173 8.578-10.652 17.168-21.82 19.809-27.105 2.644-5.29 1.32-9.918-.664-13.883-1.977-3.965-17.824-42.969-24.426-58.84-6.437-15.445-12.965-13.36-17.832-13.601-4.617-.231-9.902-.278-15.187-.278-5.282 0-13.868 1.98-21.133 9.918-7.262 7.934-27.73 27.102-27.73 66.106s28.394 76.683 32.355 81.972c3.96 5.29 55.879 85.328 135.367 119.649 18.906 8.172 33.664 13.043 45.176 16.695 18.984 6.031 36.254 5.18 49.91 3.14 15.226-2.277 46.879-19.171 53.488-37.68 6.602-18.51 6.602-34.374 4.617-37.683-1.976-3.304-7.261-5.285-15.183-9.254m0 0" fill="#000000" opacity="1" data-original="#000000"></path></g></svg>
-                      </a>
-
-                      <a href="#" class="w-10 h-10 rounded-full bg-white text-gray-800 flex items-center justify-center font-bold hover:bg-[#1DA1F2] hover:text-white hover:shadow-lg hover:shadow-[#1DA1F2]/50 transition-all duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="30" height="30" x="0" y="0" viewBox="0 0 511.999 511.999" style="enable-background:new 0 0 512 512" xml:space="preserve" class=""><g><path d="M509.738 109.538a15.26 15.26 0 0 0-14.332-7.215l-25.53 2.224 24.403-49.193a15.268 15.268 0 0 0-20.393-20.498l-64.587 31.631c-39.903-21.066-89.756-14.813-124.06 16.436-28.63 26.08-43.679 66.187-40.873 106.183-74.829-7.5-138.169-50.331-175.623-119.537a15.269 15.269 0 0 0-25.7-1.817c-23.23 31.382-24.86 74.41-6.649 109.809-5.02-1.268-10.362-2.984-16.286-4.963A15.266 15.266 0 0 0 .205 189.564c7.206 43.688 32.682 77.264 72.926 97.138a128 128 0 0 1-16.024 4.44 15.267 15.267 0 0 0-8.034 25.378c28.981 30.978 70.845 46.225 100.581 53.539-33.81 26.477-70.307 30.908-123.341 29.087-6.139-.186-11.795 3.272-14.376 8.837a15.27 15.27 0 0 0 2.544 16.681c22.108 24.369 102.654 51.847 187.326 53.907q5.022.123 10.253.125c59.451-.001 138.022-12.745 194.419-69.142 42.687-42.686 69.387-91.827 79.356-146.053 8.052-43.797 2.963-78.869.518-95.725-.18-1.239-.372-2.554-.528-3.704l23.881-38.49a15.27 15.27 0 0 0 .032-16.044m-53.606 62.622c4.531 31.224 18.316 126.24-71.245 215.801-52.06 52.059-127.888 61.407-182.338 60.084-46.461-1.13-88.019-10.016-118.139-20.15 12.229-1.5 23.127-3.814 33.414-7.011 28.359-8.815 52.317-24.676 75.395-49.915a15.268 15.268 0 0 0-9.327-25.447c-14.559-1.866-58.305-9.23-92.753-32.992 9.927-4.06 19.501-9.141 28.643-15.205a15.27 15.27 0 0 0-4.569-27.494c-28.195-7.392-62.223-23.932-77.914-60.855 10.02 1.756 20.915 2.181 32.535-.424a15.268 15.268 0 0 0 7.645-25.504c-19.524-20.222-26.825-49.364-20.561-74.301 20.514 29.981 46.503 55.213 76.279 73.868 38.091 23.865 82.549 37.054 128.57 38.137a15.32 15.32 0 0 0 12.157-5.573 15.27 15.27 0 0 0 3.107-13.007c-7.918-35.595 3.375-73.541 28.771-96.674 26.34-23.995 65.269-27.635 94.666-8.846a15.27 15.27 0 0 0 14.938.846l31.541-15.448-16.509 33.281a15.27 15.27 0 0 0 1.065 15.388 15.25 15.25 0 0 0 13.938 6.607l22.242-1.937-10.246 16.515c-3.439 5.543-2.726 10.461-1.305 20.256" fill="#000000" opacity="1" data-original="#000000"></path></g></svg>
-                      </a>
-                    </div>
-                <div class="pt-2">
-                    <p class="text-xs text-gray-300">Give Us A Call</p>
-                    <p class="text-lg font-bold tracking-wide">+91 7890890345</p>
+                <div>
+                  <p class="text-sm font-bold text-gray-900" x-text="t.name"></p>
+                  <p class="text-xs text-gray-500" x-text="t.role"></p>
                 </div>
-            </div>
-            <div class="space-y-2 text-sm text-gray-200">
-                <p class="hover:text-white cursor-pointer">Book Now</p>
-                <p class="hover:text-white cursor-pointer">Terms & Conditions</p>
-                <p class="hover:text-white cursor-pointer">Services</p>
-            </div>
-            <div class="space-y-2 text-sm text-gray-200">
-                <p class="hover:text-white cursor-pointer">Terms & Conditions</p>
-                <p class="hover:text-white cursor-pointer">Privacy Policy</p>
-            </div>
-            <div class="space-y-2 text-sm text-gray-200">
-                <p class="hover:text-white cursor-pointer">Login/Sign Up</p>
-                <p class="hover:text-white cursor-pointer">Earn Credits</p>
-            </div>
-        </div>
-        <div class="text-center text-xs text-white-400 pt-6">
-            Powered by EMark the #1 Booking Software For Service Companies.
-        </div>
-    </footer>
+              </div>
+              <template x-if="t.url">
+                <a :href="t.url" class="text-xs font-semibold text-blue-600 hover:text-blue-800 focus:outline-none focus-visible:underline">Read story</a>
+              </template>
+            </figcaption>
+          </figure>
+        </template>
+      </div>
+    </div>
+  </section>
 
-    <!-- Initialize Lucide Icons -->
-    <script>
-        lucide.createIcons();
-    </script>
-{% endblock %} 
-</body>
-</html>
+  <!-- HOTEL PARTNERS -->
+  <section class="max-w-7xl mx-auto px-6 py-20">
+    <h2 class="gg-display text-3xl font-extrabold text-gray-900 mb-10 text-center">Our hotel partners</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <template x-for="h in partners" :key="h.name">
+        <a :href="partnerUrl(h)"
+           class="group block bg-white border border-gray-100 rounded-2xl p-3 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-1 transition active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <div class="h-40 rounded-xl bg-gray-100 overflow-hidden">
+            <img :src="h.img" :alt="h.name" loading="lazy" onerror="this.style.display='none'"
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          </div>
+          <p class="text-sm font-bold text-gray-800 mt-3 mb-1 px-1 text-center" x-text="h.name"></p>
+        </a>
+      </template>
+    </div>
+  </section>
+
+  <!-- INFO MODAL -->
+  <div x-show="infoModal" style="display:none" x-transition.opacity @click.self="infoModal = false"
+       role="dialog" aria-modal="true" :aria-label="modalTitle"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="gg-display text-xl font-bold text-gray-900" x-text="modalTitle"></h3>
+      <p class="text-sm text-gray-600 leading-relaxed" x-text="modalDesc"></p>
+      <div class="text-right">
+        <button type="button" @click="infoModal = false"
+                class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEWS MODAL -->
+  <div x-show="activeNews" style="display:none" x-transition.opacity @click.self="activeNews = null"
+       role="dialog" aria-modal="true" aria-label="News article"
+       class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full" x-text="activeNews ? activeNews.tag : ''"></span>
+        <button type="button" @click="activeNews = null" aria-label="Close"
+                class="text-gray-400 hover:text-gray-700 text-2xl leading-none px-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">&times;</button>
+      </div>
+      <h3 class="gg-display text-2xl font-extrabold text-gray-900 mb-3" x-text="activeNews ? activeNews.title : ''"></h3>
+      <p class="text-gray-600 text-sm leading-relaxed mb-6" x-text="activeNews ? activeNews.content : ''"></p>
+      <button type="button" @click="activeNews = null"
+              class="w-full bg-gray-900 text-white py-3 rounded-2xl font-bold hover:bg-gray-800 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-400">Close</button>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX -->
+  <div x-show="activeImage" style="display:none" x-transition.opacity @click.self="activeImage = null"
+       role="dialog" aria-modal="true" aria-label="Destination preview"
+       class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <img :src="activeImage ? activeImage.src : ''" :alt="activeImage ? activeImage.title : ''" class="w-full h-64 object-cover bg-gray-200">
+      <div class="p-6">
+        <h3 class="gg-display text-xl font-extrabold text-gray-900" x-text="activeImage ? activeImage.title : ''"></h3>
+        <p class="text-sm text-gray-600 mt-2 leading-relaxed" x-text="activeImage ? activeImage.description : ''"></p>
+        <div class="flex gap-3 mt-5">
+          <a href="{% url 'index_view' %}" class="flex-1 text-center bg-blue-600 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 transition">Book now</a>
+          <button type="button" @click="activeImage = null" class="flex-1 bg-gray-100 text-gray-800 py-2.5 rounded-xl font-bold text-sm hover:bg-gray-200 transition">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFERS MODAL -->
+  <div x-show="offersModal" style="display:none" x-transition.opacity @click.self="offersModal = false"
+       role="dialog" aria-modal="true" aria-label="Special offers"
+       class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/60 p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl p-6 md:p-10 relative my-4">
+      <button type="button" @click="offersModal = false" aria-label="Close"
+              class="absolute top-4 right-4 w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">&times;</button>
+      <div class="text-center space-y-2 max-w-2xl mx-auto mb-8">
+        <h2 class="gg-display text-3xl font-extrabold text-gray-900">Save on your next trip</h2>
+        <p class="text-sm text-gray-600">Enter a promo code at checkout. Valid till <span class="font-semibold" x-text="offerEnds"></span>.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <template x-for="o in offers" :key="o.code">
+          <div class="rounded-2xl p-6 flex flex-col justify-between bg-white"
+               :class="o.featured ? 'border-2 border-blue-600 shadow-xl' : 'border border-gray-200 shadow-sm'">
+            <div class="text-center space-y-2">
+              <span x-show="o.featured" class="inline-block bg-amber-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-full">Most popular</span>
+              <p class="gg-display text-3xl font-extrabold text-blue-600" x-text="o.title"></p>
+              <p class="font-bold text-gray-800" x-text="o.name"></p>
+              <p class="text-xs text-gray-500" x-text="o.desc"></p>
+            </div>
+            <button type="button" @click="copyCode(o.code)" :aria-label="'Copy code ' + o.code"
+                    class="mt-6 w-full border-2 border-dashed border-blue-400 text-blue-700 font-mono font-bold py-2.5 rounded-xl hover:bg-blue-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+              <span x-text="copied === o.code ? '✓ Copied' : o.code"></span>
+            </button>
+          </div>
+        </template>
+      </div>
+      <div class="text-center mt-8">
+        <a href="{% url 'index_view' %}" class="inline-block bg-gray-900 text-white font-bold px-8 py-3 rounded-xl shadow-lg hover:bg-gray-800 transition">Start booking</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function homePage() {
+  // Robust with any static storage (also ManifestStaticFilesStorage, where static('images/') would fail)
+  const IMG = '{% get_static_prefix %}images/';
+
+  // NOTE: this is a rolling "7 days from today" date, so the offer never actually expires.
+  // Replace with a real date (e.g. pass it from your view) before relying on it.
+  const end = new Date(); end.setDate(end.getDate() + 7);
+
+  return {
+    infoModal: false, modalTitle: '', modalDesc: '',
+    offersModal: false, copied: '',
+    activeNews: null, activeImage: null,
+    offerEnds: end.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+
+    show(title, desc) { this.modalTitle = title; this.modalDesc = desc; this.infoModal = true; },
+    closeAll() { this.infoModal = false; this.offersModal = false; this.activeNews = null; this.activeImage = null; },
+    copyCode(code) {
+      const done = () => { this.copied = code; setTimeout(() => { this.copied = ''; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, () => {});
+      }
+    },
+
+    // The ?tab= values must match the tab names used on your index_view page.
+    serviceUrl(s) { return '{% url "index_view" %}?tab=' + s.tab; },
+    partnerUrl(h) { return '{% url "index_view" %}?tab=hotels&q=' + encodeURIComponent(h.name); },
+
+    services: [
+      { tab: 'flights', label: 'Flights', emoji: '✈️' },
+      { tab: 'hotels',  label: 'Hotels',  emoji: '🏨' },
+      { tab: 'trains',  label: 'Trains',  emoji: '🚆' },
+      { tab: 'buses',   label: 'Buses',   emoji: '🚌' },
+      { tab: 'taxis',   label: 'Taxis',   emoji: '🚕' }
+    ],
+
+    features: [
+      { title: 'Secure booking',
+        short: 'Payments protected by Razorpay with UPI, cards and netbanking.',
+        desc: 'Every payment is processed through Razorpay and verified on our server before your booking is confirmed. We never store your card details.',
+        path: 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z' },
+      { title: 'Seamless experience',
+        short: 'Search, pick seats and pay in just a few taps.',
+        desc: 'Choose your route, select seats on a live seat map, pay, and find your trip saved under My Trips, all without leaving the page.',
+        path: 'M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75h.008v.008H9.75V9.75Zm4.5 0h.008v.008h-.008V9.75Z' }
+    ],
+
+    gallery: [
+      { src: IMG + 'imp1.jpg', title: 'Mountain escape', description: 'Breathtaking peaks and scenic trails curated for true adventurers.' },
+      { src: IMG + 'imp2.jpg', title: 'Coastal horizon', description: 'Relax by pristine blue waters and explore serene coastal hideaways.' },
+      { src: IMG + 'imp3.jpg', title: 'Urban metropolis', description: 'Vibrant cityscapes, nightlife and historic architecture.' }
+    ],
+
+    news: [
+      { tag: 'New', title: 'Vande Bharat routes now bookable', content: 'We have added more Vande Bharat Express journeys. Search trains between major cities and pick your seat in seconds.' },
+      { tag: 'Offer', title: '10% off on all online bookings', content: 'Pay online through GatiGo and get an automatic 10% discount on flights, hotels, trains, buses and taxis.' },
+      { tag: 'Update', title: 'Pay with UPI, cards or netbanking', content: 'Checkout now supports UPI, all major credit and debit cards, and netbanking through Razorpay.' }
+    ],
+
+    // url is optional: cards without one simply don't show a "Read story" link.
+    testimonials: [
+      { name: 'Sarah Jenkins', role: 'Frequent traveler', img: IMG + 'prof1.jpg', url: '{% url "sarah_testimonial" %}',
+        text: 'GatiGo made booking my bus and hotel so effortless. Highly recommended!' },
+      { name: 'Alex Rodriguez', role: 'Explorer', img: IMG + 'prof2.jpg', url: '{% url "alex_testimonial" %}',
+        text: 'The UI is clean, extremely fast, and the customer support is top-notch. Great experience overall.' },
+      { name: 'Priya Sharma', role: 'Explorer', img: IMG + 'prof3.jpg', url: '{% url "priya_testimonial" %}',
+        text: 'Booking trains and cabs in one place saved me so much time. Smooth payment with UPI too.' }
+    ],
+
+    partners: [
+      { name: 'Ginger Hotels', img: IMG + 'ginger-hotels.jpg' },
+      { name: 'Lords Hotels & Resorts', img: IMG + 'lords-hotels.jpg' },
+      { name: 'Wyndham Hotels & Resorts', img: IMG + 'wyndham-hotels.jpg' },
+      { name: 'DLS Hotels', img: IMG + 'dls-hotels.jpg' }
+    ],
+
+    offers: [
+      { code: 'GATI10', title: '10% off', name: 'Online booking discount', desc: 'Applies to all flights, trains, buses and taxis.' },
+      { code: 'STAYMORE', title: '₹1,000 off', name: 'Hotel stays', desc: 'On hotel bookings of 2 nights or more.', featured: true },
+      { code: 'FIRSTGO', title: '₹300 off', name: 'First booking', desc: 'A welcome gift on your very first trip with GatiGo.' }
+    ]
+  };
+}
+</script>
+{% endblock %}

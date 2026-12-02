@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-950 text-gray-100 py-16 px-4 sm:px-6 lg:px-8">
+    <!-- Hero Section -->
+    <div class="max-w-4xl mx-auto text-center space-y-6 pt-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-widest">
+            <i data-lucide="zap" class="w-4 h-4"></i> Core Performance
+        </div>
+        <h1 class="text-4xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
+            Lightning Fast Bookings & Instant Confirmation
+        </h1>
+        <p class="text-lg text-gray-400 max-w-2xl mx-auto">
+            Every second counts when you're planning a trip. Our optimized architecture and instant gateway routing ensure your bookings are processed in milliseconds.
+        </p>
+    </div>
+
+    <!-- Speed Metrics / Cards Grid -->
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+        <!-- Card 1 -->
+        <div class="p-8 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-xl space-y-4 hover:border-amber-500/40 transition-all group">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-gray-950 transition-colors">
+                <i data-lucide="cpu" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Sub-Second Search</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">
+                Filter through thousands of flights, trains, hotels, and buses instantly without lagging or page stuttering.
+            </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="p-8 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-xl space-y-4 hover:border-amber-500/40 transition-all group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-gray-950 transition-colors">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Instant Checkout & Payment</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">
+                Seamless Razorpay integration ensures your payments process smoothly and update your booking status immediately.
+            </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="p-8 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-xl space-y-4 hover:border-amber-500/40 transition-all group">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-gray-950 transition-colors">
+                <i data-lucide="message-square" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Automated SMS Dispatch</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">
+                Receive your digital boarding pass details, schedule, and confirmation telemetry instantly via Twilio SMS the second you complete payment.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

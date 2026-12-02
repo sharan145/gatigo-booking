@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block branding %}
+<h1 id="site-name">
+<a href="{% url 'admin:index' %}">
+  <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" style="height: 32px; width: auto; vertical-align: middle; margin-right: 8px;">
+  GatiGo
+</a>
+</h1>
+{% endblock %}

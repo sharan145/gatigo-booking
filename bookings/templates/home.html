@@ -1,0 +1,494 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% comment %}
+  Save as: bookings/templates/bookings/home.html
+  Needs in base.html: Tailwind (CDN or build) and Alpine.js loaded with `defer`.
+  Lucide is no longer used (its createIcons() can't see icons that Alpine renders later),
+  so icons are inline SVG and there is nothing extra to load.
+{% endcomment %}
+
+{% block content %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap');
+  .gg-display { font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
+  @media (prefers-reduced-motion: reduce) {
+    .gg *, .gg *::before, .gg *::after { transition: none !important; animation: none !important; transform: none !important; }
+  }
+</style>
+
+<div x-data="homePage()"
+     x-effect="document.body.classList.toggle('overflow-hidden', infoModal || offersModal || !!activeNews || !!activeImage)"
+     @keydown.escape.window="closeAll()"
+     class="gg bg-gray-50 text-gray-800 min-h-screen">
+
+  <!-- HERO -->
+  <section class="relative h-[520px] flex items-center bg-gray-900 bg-cover bg-center"
+           style="background-image: linear-gradient(90deg, rgba(10,18,40,.82) 0%, rgba(10,18,40,.45) 60%, rgba(10,18,40,.2) 100%), url('{% static "images/banner1.jpg" %}');">
+    <div class="max-w-7xl w-full mx-auto px-6 pb-10">
+      <h1 class="gg-display text-4xl sm:text-6xl font-extrabold text-white leading-[1.05] max-w-2xl">
+        Every journey across India, booked in one place.
+      </h1>
+      <p class="text-gray-200 text-base sm:text-lg max-w-xl mt-5">
+        Flights, hotels, trains, buses and taxis. Compare, choose your seat and pay without switching apps.
+      </p>
+      <div class="flex flex-wrap gap-3 mt-8">
+        <a href="{% url 'index_view' %}"
+           class="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded-full font-bold transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300">Book now</a>
+        <button type="button" @click="offersModal = true"
+          class="bg-amber-400 hover:bg-amber-300 text-gray-900 px-8 py-3 rounded-full font-bold transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-200">🎁 See offers</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK SERVICES (overlaps hero) 
+  <section class="max-w-5xl mx-auto px-4 -mt-10 relative z-10">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 grid grid-cols-5 divide-x divide-gray-100">
+      <template x-for="s in services" :key="s.tab">
+        <a :href="serviceUrl(s)"
+           class="flex flex-col items-center gap-1.5 py-4 sm:py-5 hover:bg-blue-50 transition first:rounded-l-2xl last:rounded-r-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <span class="text-2xl sm:text-3xl" x-text="s.emoji" aria-hidden="true"></span>
+          <span class="text-xs sm:text-sm font-semibold text-gray-700" x-text="s.label"></span>
+        </a>
+      </template>
+    </div>
+  </section>-->
+
+  <!-- WHY CHOOSE US -->
+ <!-- WHY CHOOSE US (drop-in replacement: keeps the same Alpine data, show(), URLs and gg-display class) -->
+<style>
+  @keyframes gg-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  .gg-bar { transform-origin: left center; animation: gg-grow .9s cubic-bezier(.2,.8,.2,1) both; }
+</style>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 font-sans text-gray-900 select-none">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    
+    <!-- Left Column: Title, Bullet Features List & CTA -->
+    <div class="lg:col-span-6 space-y-6">
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight leading-tight">
+        Easy GatiGo booking platform offers the following features
+      </h2>
+      
+      <ul class="space-y-3.5 text-xs sm:text-sm text-gray-700 font-medium">
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>A complete calendar &amp; live route engine to manage reservations</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>Our latest high-speed online booking engine, GatiGo Express 3.0</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>Instant UPI, card &amp; Netbanking payment processing via Stripe</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-600 font-black text-xs flex items-center justify-center shrink-0 mt-0.5">✓</span>
+          <span>Ready-to-use print e-tickets and WhatsApp dispatch letters, and more</span>
+        </li>
+      </ul>
+
+      <div class="pt-2">
+        <a href="{% url 'index_view' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-2xl shadow-lg shadow-blue-500/20 transition active:scale-95">
+          <span>Start Booking Now</span>
+          <span>&rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Column: 16:9 Responsive Video Showcase Wrapper -->
+      <div class="lg:col-span-6">
+  <div class="w-full max-w-[1280px] mx-auto rounded-3xl overflow-hidden shadow-2xl border border-gray-200/80 bg-gray-950">
+    <div class="relative w-full h-0 pb-[56.25%]">
+      <video controls 
+             playsinline 
+             preload="metadata" 
+             class="absolute top-0 left-0 w-full h-full object-cover rounded-3xl">
+        <source src="{% static 'videos/gatio video2.mp4' %}" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  </div>
+</div>
+
+  </div>
+</section>
+
+  <!-- ADVERTISEMENT -->
+ <section class="max-w-7xl mx-auto px-6 pb-16">
+  <div class="relative w-full h-40 sm:h-52 md:h-60 rounded-3xl overflow-hidden shadow-sm border border-gray-200">
+    <span class="absolute top-3 right-3 z-20 bg-black/60 text-white text-[10px] font-semibold px-2 py-0.5 rounded">Ad</span>
+    <button type="button" @click="offersModal = true" aria-label="View special travel offers"
+            class="group absolute inset-0 z-10 block w-full h-full focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white">
+  \    <img src="{% static 'images/fest banner.jpg' %}" alt="Special travel offers"
+           class="w-full h-full object-cover group-hover:scale-[1.02] transition duration-500">
+    </button>
+  </div>
+  </section>
+
+  <!-- EXPLORE / GALLERY -->
+  <section class="relative text-white py-16 px-6 overflow-hidden"
+           style="background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url('https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=1600&fit=crop') center/cover #111827;">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-10">
+      <div class="space-y-4 max-w-md">
+        <h2 class="gg-display text-4xl font-extrabold">Explore the Maldives</h2>
+        <p class="text-gray-200 text-sm leading-relaxed">Crystal-clear water, white sand and overwater bungalows, planned around your dream holiday.</p>
+        <a href="{% url 'index_view' %}"
+           class="inline-block bg-white text-gray-900 px-6 py-2.5 rounded-lg font-bold text-sm shadow hover:bg-gray-100 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-white/60">Plan this trip</a>
+      </div>
+      <div class="flex gap-3 sm:gap-4">
+        <template x-for="g in gallery" :key="g.title">
+          <button type="button" @click="activeImage = g" :aria-label="'View ' + g.title"
+                  class="group bg-gray-700 rounded-xl hover:-translate-y-1 transition active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-400">
+            <img :src="g.src" :alt="g.title" onerror="this.style.opacity=0"
+                 class="w-24 h-32 sm:w-28 sm:h-36 object-cover rounded-xl shadow-lg border-2 border-white/20 group-hover:border-blue-400 transition">
+          </button>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+<style>
+  .news-overlay {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  
+  .news-popup {
+    animation: newsPop 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes newsPop {
+    0% {
+      opacity: 0;
+      transform: scale(0.95) translateY(12px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+</style>
+
+<section x-data="{ 
+    activeNews: null,
+    news: [
+        {
+            tag: 'Railways',
+            date: 'Oct 12, 2026',
+            readTime: '3 min read',
+            title: 'New Vande Bharat Express Routes Announced for Festive Season',
+            summary: 'Indian Railways expands high-speed rail corridors across major South and West routes for peak travel.',
+            content: 'To handle extra passenger volume during the upcoming festive rush, Indian Railways is introducing several new Vande Bharat trains. These trains feature upgraded executive seating, faster travel times, and real-time tracking integrated directly into GatiGo.',
+            author: 'GatiGo Newsroom'
+        },
+        {
+            tag: 'Fare Alerts',
+            date: 'Oct 10, 2026',
+            readTime: '2 min read',
+            title: 'Zero Convenience Fees Implemented on All UPI Train Bookings',
+            summary: 'Book your train seats without extra checkout markups using direct UPI payment gateways.',
+            content: 'GatiGo has partnered with major payment providers to eliminate hidden processing fees on all UPI transactions. Passengers can now enjoy transparent fare breakdowns with guaranteed zero markup at final checkout.',
+            author: 'Product Team'
+        },
+        {
+            tag: 'Travel Tips',
+            date: 'Oct 08, 2026',
+            readTime: '4 min read',
+            title: 'Instant WhatsApp Boarding Pass & PNR Notifications Now Live',
+            summary: 'Receive live platform changes, train delay updates, and downloadable PDF e-tickets on mobile.',
+            content: 'Never search through emails again. Our new WhatsApp Concierge service automatically sends downloadable A4 PDF tickets, platform change alerts, and live delay notifications directly to your phone upon booking confirmation.',
+            author: 'GatiGo Support'
+        }
+    ]
+}" class="max-w-7xl mx-auto px-6 py-20 select-none">
+
+  <!-- Section Title -->
+  <h2 class="gg-display text-3xl font-extrabold text-gray-900 mb-10 text-center">Travel news and updates</h2>
+
+  <!-- News Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <template x-for="n in news" :key="n.title">
+      <button type="button" 
+              @click="activeNews = n"
+              class="text-left bg-white p-6 rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-1 transition duration-200 active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 flex flex-col justify-between">
+        <div>
+          <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full" x-text="n.tag"></span>
+          <h3 class="font-bold text-gray-900 mt-4 text-lg leading-snug" x-text="n.title"></h3>
+          <p class="text-xs text-gray-500 mt-2 line-clamp-2" x-text="n.summary"></p>
+        </div>
+        <p class="text-sm text-blue-600 font-medium mt-4">Read more &rarr;</p>
+      </button>
+    </template>
+  </div>
+
+  <!-- Pop-Up Modal -->
+  <div x-show="activeNews" 
+       x-transition.opacity 
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 news-overlay" 
+       style="display: none;">
+    
+    <div @click.away="activeNews = null" 
+         class="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl border border-gray-100 text-left relative overflow-hidden news-popup">
+      
+      <!-- Close Button -->
+      <button @click="activeNews = null" 
+              class="absolute top-5 right-5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full w-8 h-8 flex items-center justify-center font-bold text-xs transition">
+        ✕
+      </button>
+
+      <!-- Tag & Metadata -->
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full" x-text="activeNews?.tag"></span>
+        <span class="text-xs text-gray-400 font-medium" x-text="activeNews?.date + ' • ' + activeNews?.readTime"></span>
+      </div>
+
+      <!-- Article Title -->
+      <h3 class="text-2xl font-black text-gray-950 leading-snug mb-4" x-text="activeNews?.title"></h3>
+
+      <!-- Content Body -->
+      <div class="border-t border-gray-100 pt-4">
+        <p class="text-xs sm:text-sm text-gray-600 font-medium leading-relaxed" x-text="activeNews?.content"></p>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase font-bold text-gray-400">Published by</span>
+          <p class="text-xs font-bold text-gray-900" x-text="activeNews?.author"></p>
+        </div>
+        
+        <button @click="activeNews = null" class="px-5 py-2.5 bg-gray-950 text-white text-xs font-extrabold rounded-xl hover:bg-gray-800 transition active:scale-95">
+          Close Article
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+  <!-- TESTIMONIALS (single section; the duplicate was removed) -->
+  <section class="bg-white border-y border-gray-100 py-20 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12 max-w-xl mx-auto">
+        <h2 class="gg-display text-3xl font-extrabold text-gray-900">What travelers say</h2>
+        <p class="text-gray-500 mt-2">Smooth, reliable journeys for travelers across India.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <template x-for="t in testimonials" :key="t.name">
+          <figure class="group relative flex flex-col justify-between bg-gray-50 p-8 rounded-3xl border border-gray-100 hover:bg-white hover:shadow-xl hover:-translate-y-1 transition duration-300">
+            <span class="absolute top-4 right-6 text-6xl font-serif text-gray-200 select-none" aria-hidden="true">&ldquo;</span>
+            <div>
+              <div class="text-amber-400 text-sm tracking-wider mb-4" role="img" aria-label="5 out of 5 stars">★★★★★</div>
+              <blockquote class="text-gray-700 leading-relaxed relative z-10" x-text="t.text"></blockquote>
+            </div>
+            <figcaption class="flex items-center justify-between border-t border-gray-200 pt-5 mt-8">
+              <div class="flex items-center gap-3">
+                <div class="relative w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 font-black flex items-center justify-center overflow-hidden ring-2 ring-white">
+                  <span x-text="t.name.charAt(0)"></span>
+                  <img :src="t.img" :alt="t.name" onerror="this.style.display='none'" class="absolute inset-0 w-full h-full object-cover">
+                </div>
+                <div>
+                  <p class="text-sm font-bold text-gray-900" x-text="t.name"></p>
+                  <p class="text-xs text-gray-500" x-text="t.role"></p>
+                </div>
+              </div>
+              <template x-if="t.url">
+                <a :href="t.url" class="text-xs font-semibold text-blue-600 hover:text-blue-800 focus:outline-none focus-visible:underline">Read story</a>
+              </template>
+            </figcaption>
+          </figure>
+        </template>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOTEL PARTNERS -->
+  <section class="max-w-7xl mx-auto px-6 py-20">
+    <h2 class="gg-display text-3xl font-extrabold text-gray-900 mb-10 text-center">Our hotel partners</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+      <template x-for="h in partners" :key="h.name">
+        <a :href="partnerUrl(h)"
+           class="group block bg-white border border-gray-100 rounded-2xl p-3 shadow-sm hover:shadow-lg hover:border-blue-200 hover:-translate-y-1 transition active:scale-[.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+          <div class="h-40 rounded-xl bg-gray-100 overflow-hidden">
+            <img :src="h.img" :alt="h.name" loading="lazy" onerror="this.style.display='none'"
+                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          </div>
+          <p class="text-sm font-bold text-gray-800 mt-3 mb-1 px-1 text-center" x-text="h.name"></p>
+        </a>
+      </template>
+    </div>
+  </section>
+
+  <!-- INFO MODAL -->
+  <div x-show="infoModal" style="display:none" x-transition.opacity @click.self="infoModal = false"
+       role="dialog" aria-modal="true" :aria-label="modalTitle"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="gg-display text-xl font-bold text-gray-900" x-text="modalTitle"></h3>
+      <p class="text-sm text-gray-600 leading-relaxed" x-text="modalDesc"></p>
+      <div class="text-right">
+        <button type="button" @click="infoModal = false"
+                class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-300">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEWS MODAL -->
+  <div x-show="activeNews" style="display:none" x-transition.opacity @click.self="activeNews = null"
+       role="dialog" aria-modal="true" aria-label="News article"
+       class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full" x-text="activeNews ? activeNews.tag : ''"></span>
+        <button type="button" @click="activeNews = null" aria-label="Close"
+                class="text-gray-400 hover:text-gray-700 text-2xl leading-none px-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">&times;</button>
+      </div>
+      <h3 class="gg-display text-2xl font-extrabold text-gray-900 mb-3" x-text="activeNews ? activeNews.title : ''"></h3>
+      <p class="text-gray-600 text-sm leading-relaxed mb-6" x-text="activeNews ? activeNews.content : ''"></p>
+      <button type="button" @click="activeNews = null"
+              class="w-full bg-gray-900 text-white py-3 rounded-2xl font-bold hover:bg-gray-800 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-gray-400">Close</button>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX -->
+  <div x-show="activeImage" style="display:none" x-transition.opacity @click.self="activeImage = null"
+       role="dialog" aria-modal="true" aria-label="Destination preview"
+       class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <img :src="activeImage ? activeImage.src : ''" :alt="activeImage ? activeImage.title : ''" class="w-full h-64 object-cover bg-gray-200">
+      <div class="p-6">
+        <h3 class="gg-display text-xl font-extrabold text-gray-900" x-text="activeImage ? activeImage.title : ''"></h3>
+        <p class="text-sm text-gray-600 mt-2 leading-relaxed" x-text="activeImage ? activeImage.description : ''"></p>
+        <div class="flex gap-3 mt-5">
+          <a href="{% url 'index_view' %}" class="flex-1 text-center bg-blue-600 text-white py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 transition">Book now</a>
+          <button type="button" @click="activeImage = null" class="flex-1 bg-gray-100 text-gray-800 py-2.5 rounded-xl font-bold text-sm hover:bg-gray-200 transition">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFERS MODAL -->
+  <div x-show="offersModal" style="display:none" x-transition.opacity @click.self="offersModal = false"
+       role="dialog" aria-modal="true" aria-label="Special offers"
+       class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/60 p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl p-6 md:p-10 relative my-4">
+      <button type="button" @click="offersModal = false" aria-label="Close"
+              class="absolute top-4 right-4 w-10 h-10 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">&times;</button>
+      <div class="text-center space-y-2 max-w-2xl mx-auto mb-8">
+        <h2 class="gg-display text-3xl font-extrabold text-gray-900">Save on your next trip</h2>
+        <p class="text-sm text-gray-600">Enter a promo code at checkout. Valid till <span class="font-semibold" x-text="offerEnds"></span>.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <template x-for="o in offers" :key="o.code">
+          <div class="rounded-2xl p-6 flex flex-col justify-between bg-white"
+               :class="o.featured ? 'border-2 border-blue-600 shadow-xl' : 'border border-gray-200 shadow-sm'">
+            <div class="text-center space-y-2">
+              <span x-show="o.featured" class="inline-block bg-amber-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-full">Most popular</span>
+              <p class="gg-display text-3xl font-extrabold text-blue-600" x-text="o.title"></p>
+              <p class="font-bold text-gray-800" x-text="o.name"></p>
+              <p class="text-xs text-gray-500" x-text="o.desc"></p>
+            </div>
+            <button type="button" @click="copyCode(o.code)" :aria-label="'Copy code ' + o.code"
+                    class="mt-6 w-full border-2 border-dashed border-blue-400 text-blue-700 font-mono font-bold py-2.5 rounded-xl hover:bg-blue-50 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+              <span x-text="copied === o.code ? '✓ Copied' : o.code"></span>
+            </button>
+          </div>
+        </template>
+      </div>
+      <div class="text-center mt-8">
+        <a href="{% url 'index_view' %}" class="inline-block bg-gray-900 text-white font-bold px-8 py-3 rounded-xl shadow-lg hover:bg-gray-800 transition">Start booking</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function homePage() {
+  // Robust with any static storage (also ManifestStaticFilesStorage, where static('images/') would fail)
+  const IMG = '{% get_static_prefix %}images/';
+
+  // NOTE: this is a rolling "7 days from today" date, so the offer never actually expires.
+  // Replace with a real date (e.g. pass it from your view) before relying on it.
+  const end = new Date(); end.setDate(end.getDate() + 7);
+
+  return {
+    infoModal: false, modalTitle: '', modalDesc: '',
+    offersModal: false, copied: '',
+    activeNews: null, activeImage: null,
+    offerEnds: end.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
+
+    show(title, desc) { this.modalTitle = title; this.modalDesc = desc; this.infoModal = true; },
+    closeAll() { this.infoModal = false; this.offersModal = false; this.activeNews = null; this.activeImage = null; },
+    copyCode(code) {
+      const done = () => { this.copied = code; setTimeout(() => { this.copied = ''; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, () => {});
+      }
+    },
+
+    // The ?tab= values must match the tab names used on your index_view page.
+    serviceUrl(s) { return '{% url "index_view" %}?tab=' + s.tab; },
+    partnerUrl(h) { return '{% url "index_view" %}?tab=hotels&q=' + encodeURIComponent(h.name); },
+
+    services: [
+      { tab: 'flights', label: 'Flights', emoji: '✈️' },
+      { tab: 'hotels',  label: 'Hotels',  emoji: '🏨' },
+      { tab: 'trains',  label: 'Trains',  emoji: '🚆' },
+      { tab: 'buses',   label: 'Buses',   emoji: '🚌' },
+      { tab: 'taxis',   label: 'Taxis',   emoji: '🚕' }
+    ],
+
+    features: [
+      { title: 'Secure booking',
+        short: 'Payments protected by Razorpay with UPI, cards and netbanking.',
+        desc: 'Every payment is processed through Razorpay and verified on our server before your booking is confirmed. We never store your card details.',
+        path: 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z' },
+      { title: 'Seamless experience',
+        short: 'Search, pick seats and pay in just a few taps.',
+        desc: 'Choose your route, select seats on a live seat map, pay, and find your trip saved under My Trips, all without leaving the page.',
+        path: 'M15.182 15.182a4.5 4.5 0 0 1-6.364 0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM9.75 9.75h.008v.008H9.75V9.75Zm4.5 0h.008v.008h-.008V9.75Z' }
+    ],
+
+    gallery: [
+      { src: IMG + 'imp1.jpg', title: 'Mountain escape', description: 'Breathtaking peaks and scenic trails curated for true adventurers.' },
+      { src: IMG + 'imp2.jpg', title: 'Coastal horizon', description: 'Relax by pristine blue waters and explore serene coastal hideaways.' },
+      { src: IMG + 'imp3.jpg', title: 'Urban metropolis', description: 'Vibrant cityscapes, nightlife and historic architecture.' }
+    ],
+
+    news: [
+      { tag: 'New', title: 'Vande Bharat routes now bookable', content: 'We have added more Vande Bharat Express journeys. Search trains between major cities and pick your seat in seconds.' },
+      { tag: 'Offer', title: '10% off on all online bookings', content: 'Pay online through GatiGo and get an automatic 10% discount on flights, hotels, trains, buses and taxis.' },
+      { tag: 'Update', title: 'Pay with UPI, cards or netbanking', content: 'Checkout now supports UPI, all major credit and debit cards, and netbanking through Razorpay.' }
+    ],
+
+    // url is optional: cards without one simply don't show a "Read story" link.
+    testimonials: [
+      { name: 'Sarah Jenkins', role: 'Frequent traveler', img: IMG + 'prof1.jpg', url: '{% url "sarah_testimonial" %}',
+        text: 'GatiGo made booking my bus and hotel so effortless. Highly recommended!' },
+      { name: 'Alex Rodriguez', role: 'Explorer', img: IMG + 'prof2.jpg', url: '{% url "alex_testimonial" %}',
+        text: 'The UI is clean, extremely fast, and the customer support is top-notch. Great experience overall.' },
+      { name: 'Priya Sharma', role: 'Explorer', img: IMG + 'prof3.jpg', url: '{% url "priya_testimonial" %}',
+        text: 'Booking trains and cabs in one place saved me so much time. Smooth payment with UPI too.' }
+    ],
+
+    partners: [
+      { name: 'Ginger Hotels', img: IMG + 'ginger-hotels.jpg' },
+      { name: 'Lords Hotels & Resorts', img: IMG + 'lords-hotels.jpg' },
+      { name: 'Wyndham Hotels & Resorts', img: IMG + 'wyndham-hotels.jpg' },
+      { name: 'DLS Hotels', img: IMG + 'dls-hotels.jpg' }
+    ],
+
+    offers: [
+      { code: 'GATI10', title: '10% off', name: 'Online booking discount', desc: 'Applies to all flights, trains, buses and taxis.' },
+      { code: 'STAYMORE', title: '₹1,000 off', name: 'Hotel stays', desc: 'On hotel bookings of 2 nights or more.', featured: true },
+      { code: 'FIRSTGO', title: '₹300 off', name: 'First booking', desc: 'A welcome gift on your very first trip with GatiGo.' }
+    ]
+  };
+}
+</script>
+{% endblock %}

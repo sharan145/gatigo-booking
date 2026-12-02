@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Confirmed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full border border-gray-200 text-center">
+        <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl font-bold">✓</div>
+        <h1 class="text-2xl font-bold text-gray-800 mb-2">Booking Confirmed!</h1>
+        <p class="text-gray-500 text-sm mb-6">Your simulated payment was successful. Here is your travel ticket summary:</p>
+        
+        <!-- Ticket Box -->
+        <div class="bg-slate-50 border border-dashed border-gray-300 rounded-xl p-4 text-left space-y-2 mb-6">
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Booking ID:</span>
+                <span class="font-semibold text-gray-800">#{{ booking.id }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Service Type:</span>
+                <span class="font-semibold uppercase text-blue-600">{{ booking.service_type }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Destination:</span>
+                <span class="font-semibold text-gray-800">{{ booking.destination }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Travel Date:</span>
+                <span class="font-semibold text-gray-800">{{ booking.travel_date }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+                <span class="text-gray-500">Guests/Passengers:</span>
+                <span class="font-semibold text-gray-800">{{ booking.passengers_or_guests }}</span>
+            </div>
+        </div>
+
+        <a href="{% url 'home' %}" class="block w-full bg-blue-600 text-white py-2.5 rounded-xl font-medium hover:bg-blue-700 transition">Book Another Trip</a>
+    </div>
+
+    <div class="text-center p-6 bg-white rounded-3xl border shadow-sm max-w-md mx-auto my-8">
+    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">✓</div>
+    <h2 class="text-lg font-black text-gray-900">Booking Confirmed!</h2>
+    <p class="text-xs text-gray-500 mt-1">Ticket sent to: <span class="font-bold text-gray-800">{{ booking.email }}</span></p>
+
+    <!-- Instant WhatsApp Trigger Button -->
+    <a href="{{ whatsapp_url }}" target="_blank" class="mt-6 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition">
+        💬 Open Ticket on WhatsApp (+91 {{ booking.phone_number }})
+    </a>
+
+    <a href="{{ whatsapp_url }}" 
+   target="_blank" 
+   class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 px-6 rounded-2xl flex items-center justify-center gap-2 transition duration-200 shadow-md">
+    💬 Send confirmation on WhatsApp
+</a>
+</div>
+</body>
+</html>
