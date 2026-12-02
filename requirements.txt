@@ -185,7 +185,6 @@ PyMySQL==1.2.0
 pyOpenSSL==26.0.0
 pyparsing==3.3.2
 pyperclip==1.11.0
-pypiwin32==223
 PyRect==0.2.0
 PyScreeze==1.0.1
 PySocks==1.7.1
@@ -201,7 +200,6 @@ pyttsx3==2.99
 pytweening==1.2.0
 pytz==2025.2
 pywebview==6.2.1
-pywin32==311
 PyYAML==6.0.3
 qrcode==8.2
 razorpay==2.0.1
