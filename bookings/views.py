@@ -82,6 +82,7 @@ def parse_amount(value, default='1000'):
 
 def money(value):
     """Decimal rounded to 2 places."""
+ 
     return Decimal(value).quantize(Decimal('0.01'))
 
 

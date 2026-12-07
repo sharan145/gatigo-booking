@@ -190,7 +190,7 @@ STATICFILES_DIRS = [
 ]
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".trycloudflare.com"]
-CSRF_TRUSTED_ORIGINS = ["https://*.a.pinggy.link", "https://*.a.free.pinggy.link"]
+CSRF_TRUSTED_ORIGINS = ["https://*.trycloudflare.com"]
 
 CSRF_TRUSTED_ORIGINS = [
     'https://importance-cassette-solutions-merge.trycloudflare.com',
