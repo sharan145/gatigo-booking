@@ -18,22 +18,8 @@ return JsonResponse({
 })
 
 
-def assetlinks_json(request):
-return JsonResponse([
-    {
-        "relation": ["delegate_permission/common.handle_all_urls"],
-        "target": {
-            "namespace": "android_app",
-            "package_name": "<YOUR_PACKAGE_ID>",
-            "sha256_cert_fingerprints": ["<YOUR_SHA256>"],
-        },
-    }
-], safe=False)
-
-
 urlpatterns = [
 path("admin/", admin.site.urls),
 path("manifest.json", manifest_json, name="manifest_json"),
-path(".well-known/assetlinks.json", assetlinks_json, name="assetlinks_json"),
 path("", include("bookings.urls")),
 ]
