@@ -2,6 +2,24 @@
 {% load static %}
 
 {% block content %}
+<style>
+  main .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+    width: 100%;
+  }
+  main .grid > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  main .grid button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+</style>
+
 
 <!-- HERO -->
 <section class="relative h-[420px] sm:h-[520px] overflow-hidden rounded-3xl max-w-7xl mx-auto mt-6 bg-gray-900">
@@ -109,55 +127,77 @@
           </template>
         </div>
       </div>
+<!-- Start Date (All Tabs) -->
+<!-- Date Pair Container (Equal Width & Symmetrical Alignment) -->
+<div class="md:col-span-5 md:border-l md:pl-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
 
-      <!-- Start Date (All Tabs) -->
-      <div class="md:col-span-2 relative md:border-l md:pl-4">
-        <span class="text-xs font-bold text-gray-400 uppercase block"
-              x-text="startDateLabel()"></span>
-        <div @click="openPicker('startDateInput')" class="cursor-pointer mt-1">
-          <p class="text-base font-bold flex justify-between items-center hover:text-blue-600">
-            <span x-text="formatDate(startDate)"></span>
-            <span class="text-xs">📅</span>
-          </p>
-          <p class="text-xs text-gray-400" x-text="getDayOfWeek(startDate)"></p>
-        </div>
-        <input type="date" x-ref="startDateInput" x-model="startDate"
-               @change="syncEndDate(); if (activeTab === 'hotels') { checkInDate = startDate; onCheckInChange(); }" :min="minDate"
-               class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-semibold text-slate-800 cursor-pointer">
-      </div>
+<!-- Start Date + End Date Pair -->
+<div class="md:col-span-5 md:border-l md:pl-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
 
-      <!-- End Date (All Tabs) -->
-      <div class="md:col-span-3 relative md:border-l md:pl-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-gray-400 uppercase block"
-                x-text="endDateLabel()"></span>
-          <button type="button" x-show="endDate" @click="endDate = ''"
-                  class="text-[11px] text-gray-400 hover:text-red-500">Clear</button>
-        </div>
-        <div @click="openPicker('endDateInput')" class="cursor-pointer mt-1">
-          <p class="text-base font-bold flex justify-between items-center hover:text-blue-600">
-            <span x-text="endDate ? formatDate(endDate) : 'Select end date'"></span>
-            <span class="text-xs">📅</span>
-          </p>
-          <p class="text-xs text-gray-400"
-             x-text="endDate ? getDayOfWeek(endDate) : optionalEndHint()"></p>
-        </div>
-        <input type="date" x-ref="endDateInput" x-model="endDate"
-               :min="endDateMin()"
-               class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-semibold text-slate-800 cursor-pointer">
-      </div>
-
-    </div>
-
-    <!-- Search Button -->
-    <div class="absolute left-1/2 -translate-x-1/2 -bottom-6">
-      <button type="button" @click="searchRoutes()"
-              class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-12 py-4 rounded-full shadow-lg transition active:scale-95 uppercase tracking-wider text-sm">
-        Search <span x-text="activeTab"></span>
+  <!-- Start Date -->
+  <div class="flex flex-col gap-1.5">
+    <div class="flex items-center justify-between h-5 px-1">
+      <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"
+            x-text="startDateLabel()"></span>
+      <button type="button"
+              x-show="Boolean(startDate)"
+              @click.prevent.stop="clearStartDate()"
+              class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition cursor-pointer">
+        Clear
       </button>
     </div>
+
+    <input type="date"
+           x-ref="startDateInput"
+           x-model="startDate"
+           @input="startDate = $event.target.value"
+           @change="onStartDateChange()"
+           :min="minDate"
+           class="w-full h-12 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer">
+
+    <p class="text-xs font-medium text-slate-500 h-4 px-1 truncate"
+       x-text="startDate ? formatDate(startDate) + ' · ' + getDayOfWeek(startDate) : 'Select start date'"></p>
   </div>
+
+  <!-- End Date -->
+  <div class="flex flex-col gap-1.5">
+    <div class="flex items-center justify-between h-5 px-1">
+      <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"
+            x-text="endDateLabel()"></span>
+      <button type="button"
+              x-show="Boolean(endDate)"
+              @click.prevent.stop="clearEndDate()"
+              class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition cursor-pointer">
+        Clear
+      </button>
+    </div>
+
+    <input type="date"
+           x-ref="endDateInput"
+           x-model="endDate"
+           @input="endDate = $event.target.value"
+           @change="onEndDateChange()"
+           :min="startDate || minDate"
+           class="w-full h-12 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer">
+
+    <p class="text-xs font-medium text-slate-500 h-4 px-1 truncate"
+       x-text="endDate ? formatDate(endDate) + ' · ' + getDayOfWeek(endDate) : (typeof optionalEndHint === 'function' ? optionalEndHint() : 'Select end date')"></p>
+  </div>
+
 </div>
+
+</div>
+
+    <!-- Search Button -->
+  <div class="absolute left-1/2 -translate-x-1/2 -bottom-6 z-10">
+    <button type="button"
+          :disabled="isSearching"
+          @click.prevent.stop="searchRoutes()"
+          class="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold px-12 py-4 rounded-full shadow-lg transition active:scale-95 uppercase tracking-wider text-sm inline-flex items-center gap-2 cursor-pointer">
+    <span x-show="!isSearching">Search <span x-text="activeTab"></span></span>
+      <span x-show="isSearching">Searching...</span>
+    </button>
+  </div>
 
   <!-- SEARCH NOTICE -->
   <div x-show="searchPerformed" style="display:none" class="max-w-4xl mx-auto px-4 mt-10">
@@ -215,33 +255,37 @@
                class="w-full text-xs px-3 py-2.5 border rounded-xl focus:outline-none focus:border-[#ff5722]">
     </div>-->
 </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      <template x-for="item in currentCards" :key="activeTab + item.title">
-        <div class="bg-white rounded-3xl overflow-hidden border shadow-md hover:shadow-xl transition flex flex-col justify-between">
-          <div>
-            <div class="h-48 overflow-hidden relative cursor-pointer group bg-gray-200" @click="handleImageClick(item)">
-              <img :src="item.img" :alt="item.title" loading="lazy" @error="$el.src = fallbackImg"
-                   class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-              <span class="absolute top-3 right-3 bg-white/90 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">⭐ <span x-text="item.rating"></span></span>
-            </div>
-            <div class="p-5">
-              <h3 class="font-extrabold text-lg mb-1" x-text="item.title"></h3>
-              <p class="text-xs text-gray-500" x-text="item.desc"></p>
-              <p class="text-[11px] text-gray-400 mt-2" x-text="(activeTab === 'hotels' ? 'Check-in: ' : 'Dep: ') + item.departure"></p>
-            </div>
-          </div>
-          <div class="p-5 pt-4 flex items-center justify-between border-t">
-            <div>
-              <span class="text-[10px] text-gray-400 font-bold uppercase block" x-text="priceLabel"></span>
-              <span class="text-lg font-black text-[#ff5722]" x-text="inr(item.price)"></span>
-            </div>
-            <button type="button" @click="openBookingModal(item)"
-                    class="bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#ff5722] transition">Book Now</button>
-          </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+  <template x-for="item in currentCards" :key="activeTab + '-' + item.title">
+    <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition flex flex-col justify-between min-w-0">
+      <div>
+        <div class="h-44 overflow-hidden relative cursor-pointer group bg-slate-200" @click="handleImageClick(item)">
+          <img :src="item.img" :alt="item.title" loading="lazy" @error="$el.src = fallbackImg"
+               class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          <span class="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">
+            ⭐ <span x-text="item.rating"></span>
+          </span>
         </div>
-      </template>
+        <div class="p-5">
+          <h3 class="font-extrabold text-base sm:text-lg text-slate-900 mb-1 leading-snug" x-text="item.title"></h3>
+          <p class="text-xs text-slate-500 leading-relaxed" x-text="item.desc"></p>
+          <p class="text-[11px] text-slate-400 mt-2.5" x-text="(activeTab === 'hotels' ? 'Check-in: ' : 'Dep: ') + item.departure"></p>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 flex items-center justify-between gap-2 border-t border-slate-100">
+        <div class="min-w-0">
+          <span class="text-[10px] text-slate-400 font-bold uppercase block truncate" x-text="priceLabel"></span>
+          <span class="text-base sm:text-lg font-black text-[#ff5722] whitespace-nowrap" x-text="inr(item.price)"></span>
+        </div>
+        <button type="button" @click="openBookingModal(item)"
+                class="bg-gray-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl hover:bg-[#ff5722] transition shrink-0 whitespace-nowrap cursor-pointer">
+          Book Now
+        </button>
+      </div>
     </div>
+  </template>
+</div>
   </main>
 
   <!-- GALLERY MODAL -->
@@ -552,6 +596,8 @@ document.addEventListener('alpine:init', () => {
     }
     return data;
   };
+
+  
   Alpine.data('travelApp', () => ({
     isLoading: true, whatsappUrl: '', activeTab: 'flights', searchPerformed: false,
     showFromDropdown: false, showToDropdown: false, showMyTrips: false, showGallery: false, galleryHotel: null,
@@ -702,6 +748,52 @@ document.addEventListener('alpine:init', () => {
       if (!this.selectedItem) return '';
       return this.activeTab === 'hotels' ? this.selectedItem.to : this.selectedItem.from + ' ➔ ' + this.selectedItem.to;
     },
+
+    onStartDateChange() {
+  if (!this.startDate) return;
+  if (this.minDate && this.startDate < this.minDate) {
+    this.startDate = this.minDate;
+  }
+  if (this.endDate && this.endDate < this.startDate) {
+    this.endDate = this.startDate;
+  }
+  if (this.activeTab === 'hotels') {
+    if (typeof this.checkInDate !== 'undefined') this.checkInDate = this.startDate;
+    if (typeof this.checkOutDate !== 'undefined' && this.endDate) this.checkOutDate = this.endDate;
+    if (typeof this.onCheckInChange === 'function') this.onCheckInChange();
+  }
+},
+
+onEndDateChange() {
+  if (!this.endDate) return;
+  const minAllowed = this.startDate || this.minDate;
+  if (minAllowed && this.endDate < minAllowed) {
+    this.endDate = minAllowed;
+  }
+  if (this.activeTab === 'hotels' && typeof this.checkOutDate !== 'undefined') {
+    this.checkOutDate = this.endDate;
+  }
+},
+
+clearStartDate() {
+  this.startDate = '';
+  if (this.$refs && this.$refs.startDateInput) {
+    this.$refs.startDateInput.value = '';
+  }
+  if (typeof this.checkInDate !== 'undefined') {
+    this.checkInDate = '';
+  }
+},
+
+clearEndDate() {
+  this.endDate = '';
+  if (this.$refs && this.$refs.endDateInput) {
+    this.$refs.endDateInput.value = '';
+  }
+  if (typeof this.checkOutDate !== 'undefined') {
+    this.checkOutDate = '';
+  }
+},
 
     /* ---------- helpers ---------- */
     // '10 Oct 2026 - 09:00 PM'  ->  '09:00 PM'
@@ -944,6 +1036,16 @@ document.addEventListener('alpine:init', () => {
         this.isPaying = false; this.formError = 'Could not start payment. Please try again.';
       }
     },
+
+    clearEndDate() {
+  this.endDate = '';
+  if (typeof this.checkOutDate !== 'undefined') {
+    this.checkOutDate = '';
+  }
+  if (this.$refs && this.$refs.endDateInput) {
+    this.$refs.endDateInput.value = '';
+  }
+},
 
     async finalizeBooking(rz) {
       this._finalizing = true;

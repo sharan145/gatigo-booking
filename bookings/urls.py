@@ -16,6 +16,7 @@ urlpatterns = [
     path('ticket/qr/<int:booking_id>/', views.qr_ticket_view, name='qr_ticket_view'),
     path('export/bookings/', views.export_bookings_excel, name='export_bookings_excel'),
     path("forgot-password/", views.forgot_password_view, name="forgot_password"),
+    
         
     # ---------- Auth ----------
     path('signup/', views.signup_view, name='signup_view'),
@@ -45,6 +46,7 @@ urlpatterns = [
     path('api/booked-seats/', views.get_booked_seats, name='booked_seats'),
     path('api/initiate-payment/', views.initiate_razorpay_payment, name='initiate_payment'),
     path('api/verify-payment/', views.verify_razorpay_payment, name='verify_payment'),
+    path('api/contact/', views.contact),
 
     # ---------- Custom dashboard (version 1: *_view functions, booking_id) ----------
     path('custom-dashboard/', views.custom_admin_dashboard, name='custom_admin_dashboard'),

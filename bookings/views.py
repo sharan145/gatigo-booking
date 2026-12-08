@@ -942,6 +942,14 @@ def index_view(request):
     """Main services and booking page."""
     return render_page(request, 'index.html', {'razorpay_key_id': settings.RAZORPAY_KEY_ID})
 
+@require_POST
+def contact(request):
+    d = json.loads(request.body)
+    if not all(d.get(k, '').strip() for k in ('name', 'email', 'subject', 'message')):
+        return JsonResponse({'status': 'error'}, status=400)
+    body = f"{d['name']} ({d['email']}, {d.get('phone', '')})\n\n{d['message']}"
+    send_mail(d['subject'], body, settings.DEFAULT_FROM_EMAIL, [settings.DEFAULT_FROM_EMAIL])
+    return JsonResponse({'status': 'success'})
 
 def offers_view(request):
     """Special offers page."""
