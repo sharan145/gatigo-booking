@@ -56,74 +56,114 @@
   </div>
 
   <!-- SEARCH BAR -->
-  <div class="max-w-4xl mx-auto my-6 px-4">
-    <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 relative pb-16">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+<div class="max-w-5xl mx-auto my-6 px-4">
+  <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 relative pb-16">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
 
-        <div class="relative md:col-span-4" @click.outside="showFromDropdown = false">
-          <span class="text-xs font-bold text-gray-400 uppercase block" x-text="activeTab === 'hotels' ? 'City' : 'From'"></span>
-          <h2 @click="showFromDropdown = !showFromDropdown; showToDropdown = false"
-              class="text-2xl font-black cursor-pointer hover:text-blue-600 flex justify-between mt-1">
-            <span x-text="fromCity"></span><span class="text-xs text-gray-400 font-normal">▼</span>
-          </h2>
-          <div x-show="showFromDropdown" style="display:none"
-               class="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border max-h-60 overflow-y-auto z-40 p-2">
-            <template x-for="city in cities" :key="city">
-              <div @click="fromCity = city; showFromDropdown = false"
-                   class="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-50 hover:text-blue-600 cursor-pointer flex justify-between">
-                <span x-text="city"></span><span x-show="fromCity === city" class="text-blue-600">✓</span>
-              </div>
-            </template>
-          </div>
-        </div>
-
-        <div class="md:col-span-1 flex justify-center">
-          <button @click="swapCities()" aria-label="Swap cities"
-                  class="w-10 h-10 bg-white border border-gray-200 rounded-full shadow-md transition hover:rotate-180 duration-300">⇄</button>
-        </div>
-
-        <div class="relative md:col-span-4" @click.outside="showToDropdown = false">
-          <span class="text-xs font-bold text-gray-400 uppercase block" x-text="activeTab === 'hotels' ? 'Or city' : 'To'"></span>
-          <h2 @click="showToDropdown = !showToDropdown; showFromDropdown = false"
-              class="text-2xl font-black cursor-pointer hover:text-blue-600 flex justify-between mt-1">
-            <span x-text="toCity"></span><span class="text-xs text-gray-400 font-normal">▼</span>
-          </h2>
-          <div x-show="showToDropdown" style="display:none"
-               class="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border max-h-60 overflow-y-auto z-40 p-2">
-            <template x-for="city in cities" :key="city">
-              <div @click="toCity = city; showToDropdown = false"
-                   class="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-50 hover:text-blue-600 cursor-pointer flex justify-between">
-                <span x-text="city"></span><span x-show="toCity === city" class="text-blue-600">✓</span>
-              </div>
-            </template>
-          </div>
-        </div>
-
-        <div class="md:col-span-3 relative md:border-l md:pl-6">
-          <span class="text-xs font-bold text-gray-400 uppercase block" x-text="activeTab === 'hotels' ? 'Check-in' : 'Departure'"></span>
-          <div @click="openDatePicker()" class="cursor-pointer mt-1">
-            <p class="text-lg font-bold flex justify-between hover:text-blue-600"><span x-text="formatDate(departureDate)"></span><span class="text-xs">📅</span></p>
-            <p class="text-xs text-gray-400" x-text="getDayOfWeek(departureDate)"></p>
-          </div>
-          <input type="date" x-ref="dateInput" x-model="departureDate" :min="minDate"
-                 class="absolute inset-0 opacity-0 w-full h-full pointer-events-none" tabindex="-1">
+      <!-- From / City -->
+      <div class="relative md:col-span-3" @click.outside="showFromDropdown = false">
+        <span class="text-xs font-bold text-gray-400 uppercase block"
+              x-text="activeTab === 'hotels' ? 'City' : 'From'"></span>
+        <h2 @click="showFromDropdown = !showFromDropdown; showToDropdown = false"
+            class="text-xl font-black cursor-pointer hover:text-blue-600 flex justify-between items-center mt-1">
+          <span x-text="fromCity" class="truncate"></span>
+          <span class="text-xs text-gray-400 font-normal ml-2">▼</span>
+        </h2>
+        <div x-show="showFromDropdown" style="display:none"
+             class="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border max-h-60 overflow-y-auto z-40 p-2">
+          <template x-for="city in cities" :key="city">
+            <div @click="fromCity = city; showFromDropdown = false"
+                 class="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-50 hover:text-blue-600 cursor-pointer flex justify-between">
+              <span x-text="city"></span>
+              <span x-show="fromCity === city" class="text-blue-600">✓</span>
+            </div>
+          </template>
         </div>
       </div>
 
-      <div class="absolute left-1/2 -translate-x-1/2 -bottom-6">
-        <button @click="searchRoutes()"
-                class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-12 py-4 rounded-full shadow-lg transition active:scale-95 uppercase tracking-wider text-sm">
-          Search <span x-text="activeTab"></span>
+      <!-- Swap Button -->
+      <div class="md:col-span-1 flex justify-center">
+        <button type="button" @click="swapCities()" aria-label="Swap cities"
+                class="w-10 h-10 bg-white border border-gray-200 rounded-full shadow-md transition hover:rotate-180 duration-300">
+          ⇄
         </button>
       </div>
+
+      <!-- To / Drop City -->
+      <div class="relative md:col-span-3" @click.outside="showToDropdown = false">
+        <span class="text-xs font-bold text-gray-400 uppercase block"
+              x-text="activeTab === 'hotels' ? 'Area / Landmark' : 'To'"></span>
+        <h2 @click="showToDropdown = !showToDropdown; showFromDropdown = false"
+            class="text-xl font-black cursor-pointer hover:text-blue-600 flex justify-between items-center mt-1">
+          <span x-text="toCity" class="truncate"></span>
+          <span class="text-xs text-gray-400 font-normal ml-2">▼</span>
+        </h2>
+        <div x-show="showToDropdown" style="display:none"
+             class="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border max-h-60 overflow-y-auto z-40 p-2">
+          <template x-for="city in cities" :key="city">
+            <div @click="toCity = city; showToDropdown = false"
+                 class="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-50 hover:text-blue-600 cursor-pointer flex justify-between">
+              <span x-text="city"></span>
+              <span x-show="toCity === city" class="text-blue-600">✓</span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Start Date (All Tabs) -->
+      <div class="md:col-span-2 relative md:border-l md:pl-4">
+        <span class="text-xs font-bold text-gray-400 uppercase block"
+              x-text="startDateLabel()"></span>
+        <div @click="openPicker('startDateInput')" class="cursor-pointer mt-1">
+          <p class="text-base font-bold flex justify-between items-center hover:text-blue-600">
+            <span x-text="formatDate(startDate)"></span>
+            <span class="text-xs">📅</span>
+          </p>
+          <p class="text-xs text-gray-400" x-text="getDayOfWeek(startDate)"></p>
+        </div>
+        <input type="date" x-ref="startDateInput" x-model="startDate"
+               @change="syncEndDate(); if (activeTab === 'hotels') { checkInDate = startDate; onCheckInChange(); }" :min="minDate"
+               class="absolute inset-0 opacity-0 w-full h-full pointer-events-none" tabindex="-1">
+      </div>
+
+      <!-- End Date (All Tabs) -->
+      <div class="md:col-span-3 relative md:border-l md:pl-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-gray-400 uppercase block"
+                x-text="endDateLabel()"></span>
+          <button type="button" x-show="endDate" @click="endDate = ''"
+                  class="text-[11px] text-gray-400 hover:text-red-500">Clear</button>
+        </div>
+        <div @click="openPicker('endDateInput')" class="cursor-pointer mt-1">
+          <p class="text-base font-bold flex justify-between items-center hover:text-blue-600">
+            <span x-text="endDate ? formatDate(endDate) : 'Select end date'"></span>
+            <span class="text-xs">📅</span>
+          </p>
+          <p class="text-xs text-gray-400"
+             x-text="endDate ? getDayOfWeek(endDate) : optionalEndHint()"></p>
+        </div>
+        <input type="date" x-ref="endDateInput" x-model="endDate"
+               :min="endDateMin()"
+               class="absolute inset-0 opacity-0 w-full h-full pointer-events-none" tabindex="-1">
+      </div>
+
+    </div>
+
+    <!-- Search Button -->
+    <div class="absolute left-1/2 -translate-x-1/2 -bottom-6">
+      <button type="button" @click="searchRoutes()"
+              class="bg-blue-600 hover:bg-blue-700 text-white font-extrabold px-12 py-4 rounded-full shadow-lg transition active:scale-95 uppercase tracking-wider text-sm">
+        Search <span x-text="activeTab"></span>
+      </button>
     </div>
   </div>
+</div>
 
   <!-- SEARCH NOTICE -->
   <div x-show="searchPerformed" style="display:none" class="max-w-4xl mx-auto px-4 mt-10">
     <div class="bg-blue-50 border border-blue-100 px-6 py-4 rounded-2xl flex items-center justify-between gap-4">
       <p class="text-sm font-medium text-blue-900">
-        <span x-show="hasExactMatches">Showing results for <strong x-text="fromCity"></strong> to <strong x-text="toCity"></strong> on <u x-text="formatDate(departureDate)"></u></span>
+        <span x-show="hasExactMatches">Showing results for <strong x-text="fromCity"></strong> to <strong x-text="toCity"></strong> on <u x-text="formatDate(startDate)"></u></span>
         <span x-show="!hasExactMatches" style="display:none">No exact match for <strong x-text="fromCity"></strong> to <strong x-text="toCity"></strong>. Showing all <span x-text="activeTab"></span> instead.</span>
       </p>
       <button @click="searchPerformed = false" class="text-xs font-bold text-blue-600 shrink-0">Reset Filter</button>
@@ -240,7 +280,7 @@
         <div x-show="bookingStep === 1" class="space-y-4">
           <div class="bg-blue-50 p-4 rounded-2xl flex justify-between text-sm gap-2">
             <div><span class="text-gray-500 block text-xs" x-text="activeTab === 'hotels' ? 'Location' : 'Route'"></span><strong x-text="routeLabel"></strong></div>
-            <div><span class="text-gray-500 block text-xs" x-text="activeTab === 'hotels' ? 'Check-in' : 'Date'"></span><strong x-text="formatDate(activeTab === 'hotels' ? checkInDate : departureDate)"></strong></div>
+            <div><span class="text-gray-500 block text-xs" x-text="activeTab === 'hotels' ? 'Check-in' : 'Date'"></span><strong x-text="formatDate(activeTab === 'hotels' ? checkInDate : startDate)"></strong></div>
             <div><span class="text-gray-500 block text-xs" x-text="activeTab === 'hotels' ? 'Per night' : (activeTab === 'taxis' ? 'Fare from' : 'Per seat')"></span><strong class="text-[#ff5722] text-lg" x-text="selectedItem ? inr(selectedItem.price) : ''"></strong></div>
           </div>
 
@@ -259,7 +299,7 @@
               <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">📅 Check-in</label>
                 <input type="date" x-model="checkInDate" :min="minDate" @change="onCheckInChange()" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
               <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">📅 Check-out</label>
-                <input type="date" x-model="checkOutDate" :min="addDays(checkInDate, 1)" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
+                <input type="date" x-model="checkOutDate" @change="endDate = checkOutDate; syncEndDate()" :min="addDays(checkInDate, 1)" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
             </div>
 
             <div class="grid grid-cols-3 gap-3">
@@ -361,7 +401,7 @@
             </template>
             <template x-if="activeTab !== 'hotels'">
               <div class="space-y-1">
-                <div class="flex justify-between"><span>Date:</span><strong x-text="formatDate(departureDate)"></strong></div>
+                <div class="flex justify-between"><span>Date:</span><strong x-text="formatDate(startDate)"></strong></div>
                 <div class="flex justify-between"><span x-text="activeTab === 'taxis' ? 'Vehicle:' : 'Seats:'"></span><strong x-text="selectedSeats.join(', ')"></strong></div>
               </div>
             </template>
@@ -434,6 +474,52 @@
   </div>
 </div>
 
+<!-- CONTACT US -->
+<section id="contact" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+  <div class="bg-white rounded-3xl shadow-xl border p-6 sm:p-8">
+    <div class="max-w-2xl">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-[#ff5722]">Contact GatiGo</span>
+      <h2 class="text-2xl sm:text-3xl font-black mt-1">Need help with your booking?</h2>
+      <p class="text-sm text-gray-500 mt-2">Send us your question and our support team will get back to you.</p>
+    </div>
+    <form id="contactForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6" novalidate>
+      <input name="name" required placeholder="Full name" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
+      <input name="email" type="email" required placeholder="Email address" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
+      <input name="phone" inputmode="tel" placeholder="Mobile number (optional)" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
+      <input name="subject" required placeholder="Subject" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
+      <textarea name="message" required rows="4" placeholder="How can we help?" class="sm:col-span-2 px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500"></textarea>
+      <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-3">
+        <button class="bg-gray-900 hover:bg-[#ff5722] text-white font-bold px-6 py-3 rounded-xl transition" type="submit">Send message</button>
+        <p id="contactStatus" class="text-xs font-semibold" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<script>
+document.getElementById('contactForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const status = document.getElementById('contactStatus');
+  const data = Object.fromEntries(new FormData(form).entries());
+  if (!data.name.trim() || !data.subject.trim() || !data.message.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    status.textContent = 'Please enter a valid name, email, subject, and message.';
+    status.className = 'text-xs font-semibold text-red-600';
+    return;
+  }
+  try {
+    const response = await fetch('/api/contact/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}' }, body: JSON.stringify(data) });
+    if (!response.ok) throw new Error();
+    form.reset();
+    status.textContent = 'Thanks — your message has been sent.';
+    status.className = 'text-xs font-semibold text-green-600';
+  } catch (error) {
+    status.textContent = 'We could not send your message right now. Please try again or email support.';
+    status.className = 'text-xs font-semibold text-red-600';
+  }
+});
+</script>
+
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <script>
 document.addEventListener('alpine:init', () => {
@@ -466,11 +552,10 @@ document.addEventListener('alpine:init', () => {
     }
     return data;
   };
-
   Alpine.data('travelApp', () => ({
     isLoading: true, whatsappUrl: '', activeTab: 'flights', searchPerformed: false,
     showFromDropdown: false, showToDropdown: false, showMyTrips: false, showGallery: false, galleryHotel: null,
-    fromCity: 'Mumbai', toCity: 'Goa', departureDate: isoDate(1), minDate: isoDate(0),
+    fromCity: 'Mumbai', toCity: 'Goa', startDate: isoDate(1), endDate: '', minDate: isoDate(0),
 
     showBookingModal: false, selectedItem: null, bookingStep: 1, isPaying: false, formError: '', lastBooking: null,
     _finalizing: false,
@@ -651,15 +736,42 @@ document.addEventListener('alpine:init', () => {
     },
 
     /* ---------- search ---------- */
-    setTab(id) { this.activeTab = id; this.searchPerformed = false; },
+    setTab(id) {
+      this.activeTab = id;
+      this.searchPerformed = false;
+      this.searchQuery = '';
+      this.maxPrice = null;
+      this.syncEndDate();
+      if (id === 'hotels') {
+        this.checkInDate = this.startDate;
+        this.checkOutDate = this.endDate && this.endDate > this.startDate ? this.endDate : this.addDays(this.startDate, 1);
+      }
+    },
     swapCities() { [this.fromCity, this.toCity] = [this.toCity, this.fromCity]; },
-    searchRoutes() { this.searchPerformed = true; },
+    searchRoutes() {
+      this.formError = '';
+      if (this.activeTab !== 'hotels' && this.fromCity === this.toCity) {
+        this.formError = 'From and To cities must be different.';
+        return;
+      }
+      this.syncEndDate();
+      if (this.activeTab === 'hotels') {
+        this.checkInDate = this.startDate;
+        this.checkOutDate = this.endDate && this.endDate > this.startDate ? this.endDate : this.addDays(this.startDate, 1);
+      }
+      this.searchQuery = '';
+      this.maxPrice = null;
+      this.searchPerformed = true;
+      this.$nextTick(() => { const main = this.$root.querySelector('main'); if (main) main.scrollIntoView({ behavior: 'smooth' }); });
+    },
     openDatePicker() {
       const i = this.$refs.dateInput;
       try { i.showPicker ? i.showPicker() : i.focus(); } catch (e) { i.focus(); }
     },
     onCheckInChange() {
+      this.startDate = this.checkInDate;
       if (!this.checkOutDate || this.checkOutDate <= this.checkInDate) this.checkOutDate = this.addDays(this.checkInDate, 1);
+      this.endDate = this.checkOutDate;
     },
     handleImageClick(item) {
       if (this.activeTab === 'hotels') { this.galleryHotel = item; this.showGallery = true; }
@@ -673,8 +785,9 @@ document.addEventListener('alpine:init', () => {
       this.vehicleType = 'sedan';
       this.buildBookedSeats();
       this.loadTakenSeats();   // adds seats that are REALLY taken (from the server)
-      this.checkInDate = this.departureDate;
-      this.checkOutDate = this.addDays(this.departureDate, 1);
+      this.checkInDate = this.startDate;
+      this.checkOutDate = this.endDate && this.endDate > this.startDate ? this.endDate : this.addDays(this.startDate, 1);
+      this.endDate = this.checkOutDate;
       this.roomsCount = 1; this.adultsCount = 1; this.childrenCount = 0;
       this.purposeOfTravel = 'leisure'; this.specialCode = '';
       this.showBookingModal = true;
@@ -691,7 +804,7 @@ document.addEventListener('alpine:init', () => {
     // Demo data: pseudo-random booked seats (same trip + date always gives the same result).
     // Real bookings from the server are merged in by loadTakenSeats().
     buildBookedSeats() {
-      let s = this.seatSeed(this.selectedItem.title + this.departureDate);
+      let s = this.seatSeed(this.selectedItem.title + this.startDate);
       const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
       const special = [...this.blockedSeatsList, ...this.handicappedSeatsList];
       const out = [];
@@ -707,7 +820,7 @@ document.addEventListener('alpine:init', () => {
       if (!this.hasSeatMap || !this.selectedItem) return;
       try {
         const url = '/api/booked-seats/?title=' + encodeURIComponent(this.selectedItem.title) +
-                    '&date=' + encodeURIComponent(this.departureDate);
+                    '&date=' + encodeURIComponent(this.startDate);
         const res = await fetch(url, { credentials: 'same-origin' });
         if (!res.ok) return;
         const data = await res.json();
@@ -787,7 +900,7 @@ document.addEventListener('alpine:init', () => {
           amount: amountInPaise,
           service_type: this.activeTab,
           title: this.selectedItem.title,
-          travel_date: isHotel ? this.checkInDate : this.departureDate,   // YYYY-MM-DD
+          travel_date: isHotel ? this.checkInDate : this.startDate,   // YYYY-MM-DD
           seats: isHotel ? [] : [...this.selectedSeats]
         }, this.csrfToken);
       } catch (err) {
@@ -810,7 +923,7 @@ document.addEventListener('alpine:init', () => {
         prefill: { name: this.passengerName, email: this.passengerEmail, contact: this.passengerPhone },
         notes: isHotel
           ? { hotel: this.selectedItem.title, check_in: this.checkInDate, check_out: this.checkOutDate, rooms: this.roomsCount }
-          : { from_city: this.selectedItem.from, to_city: this.selectedItem.to, travel_date: this.departureDate, seats: this.selectedSeats.join(', ') },
+          : { from_city: this.selectedItem.from, to_city: this.selectedItem.to, travel_date: this.startDate, seats: this.selectedSeats.join(', ') },
         theme: { color: '#ff5722' },
         handler: resp => { this.finalizeBooking(resp); },
         modal: { ondismiss: () => {
@@ -839,7 +952,7 @@ document.addEventListener('alpine:init', () => {
         ref: 'GG' + Date.now().toString(36).toUpperCase(),
         type: this.activeTab, title: this.selectedItem.title,
         from: this.selectedItem.from, to: this.selectedItem.to,
-        date: isHotel ? this.checkInDate : this.departureDate,
+        date: isHotel ? this.checkInDate : this.startDate,
         checkIn: isHotel ? this.checkInDate : null, checkOut: isHotel ? this.checkOutDate : null,
         nights: isHotel ? this.nightsCount : null, rooms: isHotel ? this.roomsCount : null,
         guests: isHotel ? this.adultsCount + this.childrenCount : null,
