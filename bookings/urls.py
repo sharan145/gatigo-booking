@@ -1,3 +1,4 @@
+from .views import api_contact_view
 from django.urls import path
 from bookings import views
 
@@ -46,8 +47,7 @@ urlpatterns = [
     path('api/booked-seats/', views.get_booked_seats, name='booked_seats'),
     path('api/initiate-payment/', views.initiate_razorpay_payment, name='initiate_payment'),
     path('api/verify-payment/', views.verify_razorpay_payment, name='verify_payment'),
-    path('api/contact/', views.contact),
-
+    path("api/contact/", api_contact_view, name="api_contact"),
     # ---------- Custom dashboard (version 1: *_view functions, booking_id) ----------
     path('custom-dashboard/', views.custom_admin_dashboard, name='custom_admin_dashboard'),
     path('custom-dashboard/add/', views.add_booking_view, name='dashboard_add_booking'),

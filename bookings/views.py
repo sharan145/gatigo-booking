@@ -21,6 +21,32 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
+from .models import SupportMessage
+
+@require_POST
+def api_contact_view(request):
+    try:
+        data = json.loads(request.body.decode("utf-8") or "{}") if request.content_type and "application/json" in request.content_type else request.POST
+
+        name = (data.get("name") or "").strip()
+        email = (data.get("email") or "").strip()
+        phone = (data.get("phone") or "").strip()
+        subject = (data.get("subject") or "").strip()
+        message = (data.get("message") or "").strip()
+
+        if not all([name, email, subject, message]):
+            return JsonResponse({"ok": False, "error": "Please fill in all required fields."}, status=400)
+
+        saved = SupportMessage.objects.create(
+            name=name,
+            email=email,
+            phone=phone,
+            subject=subject,
+            message=message,
+        )
+        return JsonResponse({"ok": True, "id": saved.id, "message": "Thanks, your message has been sent."})
+    except Exception as exc:
+        return JsonResponse({"ok": False, "error": str(exc)}, status=500)
 
 from .models import (
     Booking,

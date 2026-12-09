@@ -160,6 +160,7 @@ class DestinationAdmin(ModelAdmin):
                 title=title,
                 defaults={
                     "service_type": stype,
+                    
                     "price": price_val,
                     "source": src,
                     "destination": dest,
