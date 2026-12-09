@@ -57,23 +57,28 @@
   <!-- SEARCH BAR -->
   <div class="max-w-5xl mx-auto my-6 px-4">
     <div class="bg-white rounded-3xl shadow-xl p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <label class="text-xs font-bold text-gray-400 uppercase">
-        <span x-text="activeTab === 'hotels' ? 'City' : 'From'"></span>
-        <select x-model="fromCity" class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm text-gray-900">
-          <template x-for="city in cities" :key="city">
-            <option :value="city" :selected="city === fromCity" x-text="city"></option>
+      <div>
+        <label for="fromCitySelect" class="block text-xs font-bold text-gray-400 uppercase"
+               x-text="activeTab === 'hotels' ? 'City' : 'From'"></label>
+        <select id="fromCitySelect" x-model="fromCity"
+                class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm font-bold text-gray-900 bg-white">
+          <template x-for="city in cities" :key="'from-' + city">
+            <option :value="city" x-text="city"></option>
           </template>
         </select>
-      </label>
-      <label class="text-xs font-bold text-gray-400 uppercase" x-show="activeTab !== 'hotels'">
-        <span>To</span>
-        <button type="button" @click.prevent="swapCities()" class="text-blue-600">⇄ Swap</button>
-        <select x-model="toCity" class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm text-gray-900">
-          <template x-for="city in cities" :key="city">
-            <option :value="city" :selected="city === toCity" x-text="city"></option>
+      </div>
+      <div x-show="activeTab !== 'hotels'" style="display:none">
+        <div class="flex items-center justify-between">
+          <label for="toCitySelect" class="text-xs font-bold text-gray-400 uppercase">To</label>
+          <button type="button" @click.prevent="swapCities()" class="text-xs font-bold text-blue-600 cursor-pointer">⇄ Swap</button>
+        </div>
+        <select id="toCitySelect" x-model="toCity"
+                class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm font-bold text-gray-900 bg-white">
+          <template x-for="city in cities" :key="'to-' + city">
+            <option :value="city" x-text="city"></option>
           </template>
         </select>
-      </label>
+      </div>
       <label class="text-xs font-bold text-gray-400 uppercase">
         <span x-text="startDateLabel()"></span>
         <input type="date" x-model="startDate" :min="minDate" @change="syncEndDate()"
