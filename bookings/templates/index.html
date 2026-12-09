@@ -2,24 +2,6 @@
 {% load static %}
 
 {% block content %}
-<style>
-  main .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1.5rem;
-    width: 100%;
-  }
-  main .grid > div {
-    min-width: 0;
-    max-width: 100%;
-    overflow: hidden;
-  }
-  main .grid button {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-</style>
-
 
 <!-- HERO -->
 <section class="relative h-[420px] sm:h-[520px] overflow-hidden rounded-3xl max-w-7xl mx-auto mt-6 bg-gray-900">
@@ -48,7 +30,7 @@
   <!-- BANNER -->
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
     <div class="relative rounded-3xl overflow-hidden shadow-lg h-56 sm:h-64 flex items-center bg-gray-800">
-      <img :src="banners[activeTab].img" @error="$el.style.display='none'" class="absolute inset-0 w-full h-full object-cover" alt="Banner">
+      <img :src="banners[activeTab].img" class="absolute inset-0 w-full h-full object-cover" alt="Banner">
       <div class="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-black/10"></div>
       <div class="relative z-10 p-6 sm:p-10 max-w-xl text-white">
         <span class="inline-block bg-[#ff5722] text-[10px] font-extrabold px-2.5 py-1 rounded-full uppercase mb-2" x-text="banners[activeTab].badge"></span>
@@ -62,504 +44,277 @@
   <div id="search" class="max-w-4xl mx-auto px-4 mt-8 flex items-center border-b border-gray-200 pb-2">
     <div class="flex space-x-2 sm:space-x-4 flex-1 overflow-x-auto">
       <template x-for="tab in tabs" :key="tab.id">
-        <button @click="setTab(tab.id)"
-                :class="activeTab === tab.id ? 'border-blue-600 text-blue-600 bg-blue-50/50' : 'border-transparent text-gray-500 hover:text-gray-700'"
-                class="px-4 py-2 border-b-2 font-bold text-sm rounded-t-xl transition" x-text="tab.label"></button>
+        <button type="button" @click="setTab(tab.id)"
+                :class="activeTab === tab.id ? 'border-blue-600 text-blue-600 bg-blue-50/50' : 'border-transparent text-gray-500'"
+                class="px-4 py-2 border-b-2 font-bold text-sm rounded-t-xl" x-text="tab.label"></button>
       </template>
     </div>
-    <button @click="showMyTrips = true"
-            class="ml-3 text-xs font-bold bg-white border border-gray-200 hover:border-[#ff5722] hover:text-[#ff5722] px-3 py-2 rounded-xl transition shrink-0">
+    <button type="button" @click="showMyTrips = true" class="ml-3 text-xs font-bold bg-white border px-3 py-2 rounded-xl shrink-0">
       My Trips (<span x-text="myTrips.length"></span>)
     </button>
   </div>
 
   <!-- SEARCH BAR -->
-<div class="max-w-5xl mx-auto my-6 px-4">
-  <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 relative pb-16">
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-
-      <!-- From / City -->
-      <div class="relative md:col-span-3" @click.outside="showFromDropdown = false">
-        <span class="text-xs font-bold text-gray-400 uppercase block"
-              x-text="activeTab === 'hotels' ? 'City' : 'From'"></span>
-        <h2 @click="showFromDropdown = !showFromDropdown; showToDropdown = false"
-            class="text-xl font-black cursor-pointer hover:text-blue-600 flex justify-between items-center mt-1">
-          <span x-text="fromCity" class="truncate"></span>
-          <span class="text-xs text-gray-400 font-normal ml-2">▼</span>
-        </h2>
-        <div x-show="showFromDropdown" style="display:none"
-             class="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border max-h-60 overflow-y-auto z-40 p-2">
+  <div class="max-w-5xl mx-auto my-6 px-4">
+    <div class="bg-white rounded-3xl shadow-xl p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <label class="text-xs font-bold text-gray-400 uppercase">
+        <span x-text="activeTab === 'hotels' ? 'City' : 'From'"></span>
+        <select x-model="fromCity" class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm text-gray-900">
           <template x-for="city in cities" :key="city">
-            <div @click="fromCity = city; showFromDropdown = false"
-                 class="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-50 hover:text-blue-600 cursor-pointer flex justify-between">
-              <span x-text="city"></span>
-              <span x-show="fromCity === city" class="text-blue-600">✓</span>
-            </div>
+            <option :value="city" :selected="city === fromCity" x-text="city"></option>
           </template>
-        </div>
-      </div>
-
-      <!-- Swap Button -->
-      <div class="md:col-span-1 flex justify-center">
-        <button type="button" @click="swapCities()" aria-label="Swap cities"
-                class="w-10 h-10 bg-white border border-gray-200 rounded-full shadow-md transition hover:rotate-180 duration-300">
-          ⇄
-        </button>
-      </div>
-
-      <!-- To / Drop City -->
-      <div class="relative md:col-span-3" @click.outside="showToDropdown = false">
-        <span class="text-xs font-bold text-gray-400 uppercase block"
-              x-text="activeTab === 'hotels' ? 'Area / Landmark' : 'To'"></span>
-        <h2 @click="showToDropdown = !showToDropdown; showFromDropdown = false"
-            class="text-xl font-black cursor-pointer hover:text-blue-600 flex justify-between items-center mt-1">
-          <span x-text="toCity" class="truncate"></span>
-          <span class="text-xs text-gray-400 font-normal ml-2">▼</span>
-        </h2>
-        <div x-show="showToDropdown" style="display:none"
-             class="absolute left-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border max-h-60 overflow-y-auto z-40 p-2">
+        </select>
+      </label>
+      <label class="text-xs font-bold text-gray-400 uppercase" x-show="activeTab !== 'hotels'">
+        <span>To</span>
+        <button type="button" @click.prevent="swapCities()" class="text-blue-600">⇄ Swap</button>
+        <select x-model="toCity" class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm text-gray-900">
           <template x-for="city in cities" :key="city">
-            <div @click="toCity = city; showToDropdown = false"
-                 class="px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-blue-50 hover:text-blue-600 cursor-pointer flex justify-between">
-              <span x-text="city"></span>
-              <span x-show="toCity === city" class="text-blue-600">✓</span>
-            </div>
+            <option :value="city" :selected="city === toCity" x-text="city"></option>
           </template>
-        </div>
-      </div>
-<!-- Start Date (All Tabs) -->
-<!-- Date Pair Container (Equal Width & Symmetrical Alignment) -->
-<div class="md:col-span-5 md:border-l md:pl-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-
-<!-- Start Date + End Date Pair -->
-<div class="md:col-span-5 md:border-l md:pl-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-
-  <!-- Start Date -->
-  <div class="flex flex-col gap-1.5">
-    <div class="flex items-center justify-between h-5 px-1">
-      <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"
-            x-text="startDateLabel()"></span>
-      <button type="button"
-              x-show="Boolean(startDate)"
-              @click.prevent.stop="clearStartDate()"
-              class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition cursor-pointer">
-        Clear
+        </select>
+      </label>
+      <label class="text-xs font-bold text-gray-400 uppercase">
+        <span x-text="startDateLabel()"></span>
+        <input type="date" x-model="startDate" :min="minDate" @change="syncEndDate()"
+               class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm text-gray-900">
+      </label>
+      <label class="text-xs font-bold text-gray-400 uppercase">
+        <span x-text="endDateLabel()"></span>
+        <input type="date" x-model="endDate" :min="endDateMin()" @change="syncEndDate()"
+               class="block w-full h-11 mt-1 border rounded-xl px-3 text-sm text-gray-900">
+      </label>
+      <button type="button" @click="searchRoutes()"
+              class="sm:col-span-2 lg:col-span-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-full uppercase">
+        Search <span x-text="activeTab"></span>
       </button>
     </div>
-
-    <input type="date"
-           x-ref="startDateInput"
-           x-model="startDate"
-           @input="startDate = $event.target.value"
-           @change="onStartDateChange()"
-           :min="minDate"
-           class="w-full h-12 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer">
-
-    <p class="text-xs font-medium text-slate-500 h-4 px-1 truncate"
-       x-text="startDate ? formatDate(startDate) + ' · ' + getDayOfWeek(startDate) : 'Select start date'"></p>
-  </div>
-
-  <!-- End Date -->
-  <div class="flex flex-col gap-1.5">
-    <div class="flex items-center justify-between h-5 px-1">
-      <span class="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider"
-            x-text="endDateLabel()"></span>
-      <button type="button"
-              x-show="Boolean(endDate)"
-              @click.prevent.stop="clearEndDate()"
-              class="text-[11px] font-bold text-slate-400 hover:text-rose-600 transition cursor-pointer">
-        Clear
-      </button>
-    </div>
-
-    <input type="date"
-           x-ref="endDateInput"
-           x-model="endDate"
-           @input="endDate = $event.target.value"
-           @change="onEndDateChange()"
-           :min="startDate || minDate"
-           class="w-full h-12 rounded-full border border-slate-200 bg-white px-4 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none cursor-pointer">
-
-    <p class="text-xs font-medium text-slate-500 h-4 px-1 truncate"
-       x-text="endDate ? formatDate(endDate) + ' · ' + getDayOfWeek(endDate) : (typeof optionalEndHint === 'function' ? optionalEndHint() : 'Select end date')"></p>
-  </div>
-
-</div>
-
-</div>
-
-    <!-- Search Button -->
-  <div class="absolute left-1/2 -translate-x-1/2 -bottom-6 z-10">
-    <button type="button"
-          :disabled="isSearching"
-          @click.prevent.stop="searchRoutes()"
-          class="bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold px-12 py-4 rounded-full shadow-lg transition active:scale-95 uppercase tracking-wider text-sm inline-flex items-center gap-2 cursor-pointer">
-    <span x-show="!isSearching">Search <span x-text="activeTab"></span></span>
-      <span x-show="isSearching">Searching...</span>
-    </button>
   </div>
 
   <!-- SEARCH NOTICE -->
   <div x-show="searchPerformed" style="display:none" class="max-w-4xl mx-auto px-4 mt-10">
-    <div class="bg-blue-50 border border-blue-100 px-6 py-4 rounded-2xl flex items-center justify-between gap-4">
-      <p class="text-sm font-medium text-blue-900">
-        <span x-show="hasExactMatches">Showing results for <strong x-text="fromCity"></strong> to <strong x-text="toCity"></strong> on <u x-text="formatDate(startDate)"></u></span>
-        <span x-show="!hasExactMatches" style="display:none">No exact match for <strong x-text="fromCity"></strong> to <strong x-text="toCity"></strong>. Showing all <span x-text="activeTab"></span> instead.</span>
-      </p>
-      <button @click="searchPerformed = false" class="text-xs font-bold text-blue-600 shrink-0">Reset Filter</button>
+    <div class="bg-blue-50 border border-blue-100 px-6 py-4 rounded-2xl flex justify-between gap-4">
+      <p class="text-sm font-medium text-blue-900"
+         x-text="hasExactMatches ? 'Showing results for ' + fromCity + (activeTab === 'hotels' ? '' : ' to ' + toCity) + ' on ' + formatDate(startDate) : 'No exact match. Showing all ' + activeTab + '.'"></p>
+      <button type="button" @click="searchPerformed = false" class="text-xs font-bold text-blue-600 shrink-0">Reset Filter</button>
     </div>
   </div>
 
   <!-- CARDS -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-20 mt-12">
-    <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl font-black" x-text="sectionTitles[activeTab]"></h2>
-      <span class="text-xs font-bold text-[#ff5722] bg-orange-50 px-3 py-1 rounded-full" x-show="activeTab === 'hotels'" style="display:none">📸 Click a hotel image to view rooms</span>
-    </div>
+    <h2 class="text-2xl font-black mb-6" x-text="sectionTitles[activeTab]"></h2>
 
-    <!-- FILTER TOOLBAR -->
     <div class="mb-6 space-y-3">
-      <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-        <input type="text" x-model="searchQuery" placeholder="Search city or route..."
-               class="w-full sm:w-64 bg-white border rounded-xl px-4 py-2 text-sm shadow-sm focus:outline-none focus:border-blue-500">
-        <div class="flex items-center space-x-2 bg-white border rounded-xl px-4 py-2 shadow-sm w-max">
-          <span class="text-xs font-semibold text-gray-500 uppercase">Sort:</span>
-          <select x-model="sortBy" class="bg-transparent font-bold text-gray-800 text-sm focus:outline-none cursor-pointer">
-            <option value="low-high">Price: Low to High</option>
-            <option value="high-low">Price: High to Low</option>
-            <option value="rating">Top Rated ⭐</option>
-          </select>
-        </div>
+      <div class="flex flex-col sm:flex-row gap-3 sm:justify-between">
+        <input type="text" x-model="searchQuery" placeholder="Search city or route..." class="w-full sm:w-64 bg-white border rounded-xl px-4 py-2 text-sm">
+        <select x-model="sortBy" class="bg-white border rounded-xl px-4 py-2 text-sm font-bold">
+          <option value="low-high">Price: Low to High</option>
+          <option value="high-low">Price: High to Low</option>
+          <option value="rating">Top Rated ⭐</option>
+        </select>
       </div>
       <div class="flex items-center space-x-2 overflow-x-auto pb-1">
-        <span class="text-xs font-bold text-gray-400 uppercase shrink-0">Budget:</span>
         <template x-for="b in budgets" :key="b.label">
-          <button @click="maxPrice = b.value" :class="maxPrice === b.value ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600'"
-                  class="text-xs font-semibold px-3 py-1.5 rounded-full transition shrink-0" x-text="b.label"></button>
+          <button type="button" @click="maxPrice = b.value" :class="maxPrice === b.value ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600'"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-full shrink-0" x-text="b.label"></button>
         </template>
       </div>
-      <p x-show="currentCards.length === 0" style="display:none" class="text-sm text-gray-500 py-6 text-center">
-        No results match your filters. Try a different search or budget.
-      </p>
+      <p x-show="currentCards.length === 0" style="display:none" class="text-sm text-gray-500 py-6 text-center">No results match your filters.</p>
     </div>
 
-    <div class="space-y-4 mb-4">
-    <!--<div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">Email Address (for Digital Ticket)</label>
-        <input type="email" name="email" required placeholder="rahul@example.com" 
-               class="w-full text-xs px-3 py-2.5 border rounded-xl focus:outline-none focus:border-[#ff5722]">
-    </div>-->
-    <!--<div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">WhatsApp / Mobile Number</label>
-        <input type="tel" name="phone_number" required placeholder="9876543210" 
-               class="w-full text-xs px-3 py-2.5 border rounded-xl focus:outline-none focus:border-[#ff5722]">
-    </div>-->
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-  <template x-for="item in currentCards" :key="activeTab + '-' + item.title">
-    <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition flex flex-col justify-between min-w-0">
-      <div>
-        <div class="h-44 overflow-hidden relative cursor-pointer group bg-slate-200" @click="handleImageClick(item)">
-          <img :src="item.img" :alt="item.title" loading="lazy" @error="$el.src = fallbackImg"
-               class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-          <span class="absolute top-3 right-3 bg-white/95 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">
-            ⭐ <span x-text="item.rating"></span>
-          </span>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <template x-for="item in currentCards" :key="activeTab + item.title">
+        <div class="bg-white rounded-3xl overflow-hidden border shadow-md flex flex-col justify-between">
+          <div>
+            <div class="h-48 overflow-hidden relative cursor-pointer bg-gray-200" @click="handleImageClick(item)">
+              <img :src="item.img" :alt="item.title" loading="lazy" @error="$el.src = fallbackImg" class="w-full h-full object-cover">
+              <span class="absolute top-3 right-3 bg-white/90 px-2.5 py-1 rounded-full text-xs font-bold">⭐ <span x-text="item.rating"></span></span>
+            </div>
+            <div class="p-5">
+              <h3 class="font-extrabold text-lg mb-1" x-text="item.title"></h3>
+              <p class="text-xs text-gray-500" x-text="item.desc"></p>
+              <p class="text-[11px] text-gray-400 mt-2" x-text="(activeTab === 'hotels' ? 'Check-in: ' : 'Dep: ') + formatDate(startDate) + ' - ' + timeOf(item.departure)"></p>
+            </div>
+          </div>
+          <div class="p-5 flex items-center justify-between border-t">
+            <div>
+              <span class="text-[10px] text-gray-400 font-bold uppercase block" x-text="priceLabel"></span>
+              <span class="text-lg font-black text-[#ff5722]" x-text="inr(item.price)"></span>
+            </div>
+            <button type="button" @click="openBookingModal(item)" class="bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#ff5722]">Book Now</button>
+          </div>
         </div>
-        <div class="p-5">
-          <h3 class="font-extrabold text-base sm:text-lg text-slate-900 mb-1 leading-snug" x-text="item.title"></h3>
-          <p class="text-xs text-slate-500 leading-relaxed" x-text="item.desc"></p>
-          <p class="text-[11px] text-slate-400 mt-2.5" x-text="(activeTab === 'hotels' ? 'Check-in: ' : 'Dep: ') + item.departure"></p>
-        </div>
-      </div>
-
-      <div class="px-5 py-4 flex items-center justify-between gap-2 border-t border-slate-100">
-        <div class="min-w-0">
-          <span class="text-[10px] text-slate-400 font-bold uppercase block truncate" x-text="priceLabel"></span>
-          <span class="text-base sm:text-lg font-black text-[#ff5722] whitespace-nowrap" x-text="inr(item.price)"></span>
-        </div>
-        <button type="button" @click="openBookingModal(item)"
-                class="bg-gray-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl hover:bg-[#ff5722] transition shrink-0 whitespace-nowrap cursor-pointer">
-          Book Now
-        </button>
-      </div>
+      </template>
     </div>
-  </template>
-</div>
   </main>
-
-  <!-- GALLERY MODAL -->
-  <div x-show="showGallery" style="display:none" @click.self="showGallery = false"
-       class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
+    <!-- GALLERY MODAL -->
+  <div x-show="showGallery" style="display:none" @click.self="showGallery = false" class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-xl w-full p-6">
-      <div class="flex justify-between mb-4">
-        <h3 class="text-xl font-black" x-text="(galleryHotel ? galleryHotel.title : '') + ' - Gallery'"></h3>
-        <button @click="showGallery = false" class="text-gray-400 text-xl px-2" aria-label="Close">&times;</button>
-      </div>
+      <h3 class="text-xl font-black mb-4" x-text="(galleryHotel ? galleryHotel.title : '') + ' - Gallery'"></h3>
       <div class="grid grid-cols-2 gap-3 mb-6">
-        <img :src="galleryHotel ? galleryHotel.img : ''" @error="$el.src = fallbackImg" class="rounded-2xl object-cover h-40 w-full" alt="Hotel">
+        <img :src="galleryHotel ? galleryHotel.img : fallbackImg" class="rounded-2xl object-cover h-40 w-full" alt="Hotel">
         <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600&q=70" class="rounded-2xl object-cover h-40 w-full" alt="Room">
         <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&q=70" class="rounded-2xl object-cover h-40 w-full" alt="Pool">
         <img src="https://images.unsplash.com/photo-1591088398332-8a7791972843?w=600&q=70" class="rounded-2xl object-cover h-40 w-full" alt="Bathroom">
       </div>
-      <button @click="showGallery = false" class="w-full bg-gray-900 text-white py-3 rounded-2xl font-bold">Close Gallery</button>
+      <button type="button" @click="showGallery = false" class="w-full bg-gray-900 text-white py-3 rounded-2xl font-bold">Close Gallery</button>
     </div>
   </div>
 
   <!-- BOOKING MODAL -->
-  <div x-show="showBookingModal" style="display:none" @click.self="closeBookingModal()"
-       class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4">
+  <div x-show="showBookingModal" style="display:none" @click.self="closeBookingModal()" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4">
     <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col max-h-[90vh]">
-      <div class="px-6 py-4 bg-gray-900 text-white flex items-center justify-between">
-        <div>
-          <span class="text-xs uppercase text-[#ff5722] font-bold" x-text="activeTab"></span>
-          <h3 class="text-lg font-black" x-text="selectedItem ? selectedItem.title : ''"></h3>
-        </div>
-        <button @click="closeBookingModal()" class="text-gray-400 hover:text-white text-xl" aria-label="Close">✕</button>
+      <div class="px-6 py-4 bg-gray-900 text-white flex justify-between">
+        <h3 class="text-lg font-black" x-text="selectedItem ? selectedItem.title : ''"></h3>
+        <button type="button" @click="closeBookingModal()" aria-label="Close">✕</button>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-6 flex-1">
-
-        <!-- STEP 1: DETAILS -->
+      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+        <!-- STEP 1 -->
         <div x-show="bookingStep === 1" class="space-y-4">
           <div class="bg-blue-50 p-4 rounded-2xl flex justify-between text-sm gap-2">
-            <div><span class="text-gray-500 block text-xs" x-text="activeTab === 'hotels' ? 'Location' : 'Route'"></span><strong x-text="routeLabel"></strong></div>
-            <div><span class="text-gray-500 block text-xs" x-text="activeTab === 'hotels' ? 'Check-in' : 'Date'"></span><strong x-text="formatDate(activeTab === 'hotels' ? checkInDate : startDate)"></strong></div>
-            <div><span class="text-gray-500 block text-xs" x-text="activeTab === 'hotels' ? 'Per night' : (activeTab === 'taxis' ? 'Fare from' : 'Per seat')"></span><strong class="text-[#ff5722] text-lg" x-text="selectedItem ? inr(selectedItem.price) : ''"></strong></div>
+            <strong x-text="routeLabel"></strong>
+            <strong x-text="formatDate(activeTab === 'hotels' ? checkInDate : startDate)"></strong>
+            <strong class="text-[#ff5722]" x-text="selectedItem ? inr(selectedItem.price) : ''"></strong>
           </div>
-
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Full Name</label>
-              <input type="text" x-model="passengerName" placeholder="As on your ID" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
-            <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Email</label>
-              <input type="email" x-model="passengerEmail" placeholder="name@example.com" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
-            <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Mobile (+91)</label>
-              <input type="tel" x-model="passengerPhone" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
+            <input type="text" x-model="passengerName" placeholder="Full name (as on ID)" class="px-4 py-2.5 rounded-xl border text-sm">
+            <input type="email" x-model="passengerEmail" placeholder="Email" class="px-4 py-2.5 rounded-xl border text-sm">
+            <input type="tel" x-model="passengerPhone" maxlength="10" placeholder="10-digit mobile" class="px-4 py-2.5 rounded-xl border text-sm">
           </div>
 
-          <!-- HOTEL FORM -->
+          <!-- HOTEL -->
           <div x-show="activeTab === 'hotels'" style="display:none" class="space-y-4">
             <div class="grid grid-cols-2 gap-4">
-              <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">📅 Check-in</label>
-                <input type="date" x-model="checkInDate" :min="minDate" @change="onCheckInChange()" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
-              <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">📅 Check-out</label>
-                <input type="date" x-model="checkOutDate" @change="endDate = checkOutDate; syncEndDate()" :min="addDays(checkInDate, 1)" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
+              <label class="text-xs font-bold">Check-in<input type="date" x-model="checkInDate" :min="minDate" @change="onCheckInChange()" class="block w-full px-3 py-2 rounded-xl border"></label>
+              <label class="text-xs font-bold">Check-out<input type="date" x-model="checkOutDate" :min="addDays(checkInDate, 1)" class="block w-full px-3 py-2 rounded-xl border"></label>
             </div>
-
             <div class="grid grid-cols-3 gap-3">
               <template x-for="s in steppers" :key="s.key">
                 <div class="bg-gray-50 rounded-xl p-3 text-center">
-                  <span class="text-[10px] font-bold text-gray-400 uppercase block mb-1" x-text="s.label"></span>
-                  <div class="flex items-center justify-center gap-3">
-                    <button type="button" @click="step(s.key, -1)" class="w-7 h-7 rounded-full bg-white border font-bold">−</button>
-                    <span class="font-black w-4" x-text="$data[s.key]"></span>
-                    <button type="button" @click="step(s.key, 1)" class="w-7 h-7 rounded-full bg-white border font-bold">+</button>
-                  </div>
+                  <span class="text-[10px] font-bold uppercase block" x-text="s.label"></span>
+                  <button type="button" @click="step(s.key, -1)" class="w-7 h-7 rounded-full border">−</button>
+                  <span class="font-black px-2" x-text="$data[s.key]"></span>
+                  <button type="button" @click="step(s.key, 1)" class="w-7 h-7 rounded-full border">+</button>
                 </div>
               </template>
             </div>
-
-            <div><label class="block text-xs font-bold text-gray-600 uppercase mb-1">Promo / Corporate Code (optional)</label>
-              <input type="text" x-model="specialCode" class="w-full px-4 py-2.5 rounded-xl border text-sm"></div>
-
-            <div class="flex gap-3">
-              <button type="button" @click="purposeOfTravel = 'business'" :class="purposeOfTravel === 'business' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600'" class="px-4 py-2 rounded-xl border text-xs font-bold">Business</button>
-              <button type="button" @click="purposeOfTravel = 'leisure'" :class="purposeOfTravel === 'leisure' ? 'bg-blue-600 text-white' : 'bg-white text-gray-600'" class="px-4 py-2 rounded-xl border text-xs font-bold">Leisure</button>
-            </div>
-
-            <div class="bg-blue-50 p-4 rounded-2xl text-sm text-blue-900 font-medium">
-              <span x-text="nightsCount"></span> night(s) · <span x-text="roomsCount"></span> room(s) · <span x-text="adultsCount + childrenCount"></span> guest(s)
-            </div>
+            <input type="text" x-model="specialCode" placeholder="Promo / corporate code (optional)" class="w-full px-4 py-2.5 rounded-xl border text-sm">
+            <select x-model="purposeOfTravel" class="px-4 py-2 rounded-xl border text-sm">
+              <option value="leisure">Leisure</option>
+              <option value="business">Business</option>
+            </select>
           </div>
 
-          <!-- CAB VEHICLE TYPE -->
-          <div x-show="activeTab === 'taxis'" style="display:none">
-            <label class="block text-xs font-bold text-gray-600 uppercase mb-2">Select Vehicle Type</label>
-            <div class="grid grid-cols-3 gap-2">
-              <template x-for="v in vehicles" :key="v.id">
-                <button type="button" @click="vehicleType = v.id"
-                        :class="vehicleType === v.id ? 'border-blue-600 bg-blue-50 ring-2 ring-blue-500' : 'border-gray-200 hover:border-blue-400'"
-                        class="border rounded-xl p-2.5 text-center transition">
-                  <div class="text-xs font-bold" :class="vehicleType === v.id ? 'text-blue-600' : 'text-gray-800'" x-text="v.label"></div>
-                  <div class="text-[10px] text-gray-500" x-text="v.sub"></div>
-                  <div class="text-xs font-semibold text-blue-600 mt-1" x-text="inr(vehiclePrice(v))"></div>
-                </button>
+          <!-- CABS -->
+          <div x-show="activeTab === 'taxis'" style="display:none" class="grid grid-cols-3 gap-2">
+            <template x-for="v in vehicles" :key="v.id">
+              <button type="button" @click="vehicleType = v.id" :class="vehicleType === v.id ? 'border-blue-600 bg-blue-50' : 'border-gray-200'" class="border rounded-xl p-2.5">
+                <div class="text-xs font-bold" x-text="v.label"></div>
+                <div class="text-[10px] text-gray-500" x-text="v.sub"></div>
+                <div class="text-xs text-blue-600" x-text="inr(vehiclePrice(v))"></div>
+              </button>
+            </template>
+          </div>
+
+          <!-- SEATS -->
+          <div x-show="hasSeatMap" style="display:none">
+            <p class="text-xs font-bold mb-2">Select seats (max <span x-text="maxSeats"></span>)</p>
+            <div class="max-h-64 overflow-y-auto border rounded-2xl p-2">
+              <template x-for="row in seatRows" :key="row">
+                <div class="flex items-center justify-center gap-1 py-0.5">
+                  <template x-for="col in seatColsLeft" :key="col">
+                    <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :class="seatClass(row + col)" class="w-7 h-7 rounded border text-[10px] font-bold" x-text="col"></button>
+                  </template>
+                  <span class="w-8 text-center text-[10px] text-gray-400" x-text="row"></span>
+                  <template x-for="col in seatColsRight" :key="col">
+                    <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :class="seatClass(row + col)" class="w-7 h-7 rounded border text-[10px] font-bold" x-text="col"></button>
+                  </template>
+                </div>
               </template>
             </div>
-            <p class="text-xs text-gray-400 mt-2">The whole cab is reserved for you. Driver details are shared before pickup.</p>
-          </div>
-
-          <!-- SEAT MAP (flights, trains, buses) -->
-          <div x-show="hasSeatMap" style="display:none">
-            <label class="block text-xs font-bold text-gray-600 uppercase mb-2">
-              Select Seats <span class="normal-case font-medium text-gray-400">(max <span x-text="maxSeats"></span>)</span>
-            </label>
-
-            <div class="bg-white border rounded-2xl overflow-hidden">
-              <div class="max-h-64 overflow-y-auto px-3 py-2">
-                <template x-for="row in seatRows" :key="row">
-                  <div class="relative flex items-center justify-center gap-2 py-0.5">
-                    <span x-show="exitRows.includes(row)" class="absolute left-0 text-[8px] font-black text-[#ff5722]" style="writing-mode:vertical-rl">EXIT</span>
-                    <div class="flex gap-1">
-                      <template x-for="col in seatColsLeft" :key="col">
-                        <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :class="seatClass(row + col)"
-                                :aria-label="'Seat ' + row + col" class="w-7 h-7 rounded border text-[10px] font-bold transition" x-text="col"></button>
-                      </template>
-                    </div>
-                    <span class="w-6 text-center text-[10px] font-bold text-gray-400" x-text="row"></span>
-                    <div class="flex gap-1">
-                      <template x-for="col in seatColsRight" :key="col">
-                        <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :class="seatClass(row + col)"
-                                :aria-label="'Seat ' + row + col" class="w-7 h-7 rounded border text-[10px] font-bold transition" x-text="col"></button>
-                      </template>
-                    </div>
-                  </div>
-                </template>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap gap-3 mt-3 text-[10px] text-gray-500">
-              <span><i class="inline-block w-3 h-3 rounded bg-blue-50 border border-blue-300 align-middle"></i> Available</span>
-              <span><i class="inline-block w-3 h-3 rounded bg-green-500 align-middle"></i> Selected</span>
-              <span><i class="inline-block w-3 h-3 rounded bg-gray-300 align-middle"></i> Booked</span>
-              <span><i class="inline-block w-3 h-3 rounded bg-red-500 align-middle"></i> Blocked</span>
-              <span><i class="inline-block w-3 h-3 rounded bg-blue-800 align-middle"></i> Reserved (accessible)</span>
-            </div>
-            <p class="text-xs text-gray-400 mt-2">Selected: <b class="text-gray-700" x-text="selectedSeats.length ? selectedSeats.join(', ') : 'None'"></b></p>
+            <p class="text-xs text-gray-500 mt-2">Selected: <b x-text="selectedSeats.join(', ') || 'None'"></b></p>
           </div>
         </div>
 
-        <!-- STEP 2: CONFIRM -->
-        <div x-show="bookingStep === 2" style="display:none" class="space-y-4 text-center">
-          <div class="w-16 h-16 bg-orange-100 text-[#ff5722] rounded-full flex items-center justify-center mx-auto text-2xl font-bold">₹</div>
-          <h4 class="text-xl font-bold">Confirm &amp; Pay</h4>
-          <div class="bg-gray-50 p-4 rounded-2xl max-w-xs mx-auto text-left space-y-1 text-sm">
-            <div class="flex justify-between"><span>Name:</span><strong x-text="passengerName"></strong></div>
-            <div class="flex justify-between"><span>Mobile:</span><strong x-text="'+91 ' + passengerPhone"></strong></div>
-            <template x-if="activeTab === 'hotels'">
-              <div class="space-y-1">
-                <div class="flex justify-between"><span>Check-in:</span><strong x-text="formatDate(checkInDate)"></strong></div>
-                <div class="flex justify-between"><span>Check-out:</span><strong x-text="formatDate(checkOutDate)"></strong></div>
-                <div class="flex justify-between"><span>Nights × Rooms:</span><strong x-text="nightsCount + ' × ' + roomsCount"></strong></div>
-              </div>
-            </template>
-            <template x-if="activeTab !== 'hotels'">
-              <div class="space-y-1">
-                <div class="flex justify-between"><span>Date:</span><strong x-text="formatDate(startDate)"></strong></div>
-                <div class="flex justify-between"><span x-text="activeTab === 'taxis' ? 'Vehicle:' : 'Seats:'"></span><strong x-text="selectedSeats.join(', ')"></strong></div>
-              </div>
-            </template>
-            <div class="flex justify-between text-gray-500 text-xs pt-1 border-t"><span>Subtotal</span><strong x-text="inr(calculateGrossTotal())"></strong></div>
-            <div class="flex justify-between text-green-600 text-xs"><span>10% online discount</span><strong x-text="'-' + inr(calculateGrossTotal() * 0.1)"></strong></div>
-            <hr class="my-2">
-            <div class="flex justify-between font-bold text-base"><span>Total</span><span class="text-[#ff5722] text-lg" x-text="calculateTotal()"></span></div>
-          </div>
+        <!-- STEP 2 -->
+        <div x-show="bookingStep === 2" style="display:none" class="bg-gray-50 p-4 rounded-2xl text-sm space-y-2">
+          <p>Name: <b x-text="passengerName"></b></p>
+          <p>Mobile: <b x-text="'+91 ' + passengerPhone"></b></p>
+          <p x-show="activeTab === 'hotels'">Stay: <b x-text="formatDate(checkInDate) + ' to ' + formatDate(checkOutDate) + ', ' + roomsCount + ' room(s)'"></b></p>
+          <p x-show="activeTab !== 'hotels'">Date: <b x-text="formatDate(startDate)"></b> · <b x-text="selectedSeats.join(', ')"></b></p>
+          <p>Subtotal: <b x-text="inr(calculateGrossTotal())"></b> (10% online discount applies)</p>
+          <p class="text-lg font-black">Total: <span class="text-[#ff5722]" x-text="calculateTotal()"></span></p>
         </div>
 
-        <!-- STEP 3: DONE -->
-        <div x-show="bookingStep === 3" style="display:none" class="space-y-4 text-center py-6">
-          <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
-          <h3 class="text-2xl font-black">Booking Confirmed!</h3>
-          <p class="text-gray-600 text-sm">Thank you, <b x-text="lastBooking ? lastBooking.name : ''"></b>.</p>
-          <div class="bg-gray-50 p-4 rounded-2xl text-left max-w-sm mx-auto space-y-1 text-sm">
-            <p><b>Reference:</b> <span class="font-mono" x-text="lastBooking ? lastBooking.ref : ''"></span></p>
-            <p><b>Trip:</b> <span x-text="lastBooking ? lastBooking.title : ''"></span></p>
-            <p><b>Date:</b> <span x-text="lastBooking ? formatDate(lastBooking.date) : ''"></span></p>
-            <p><b>Total Paid:</b> <span x-text="lastBooking ? lastBooking.total : ''"></span></p>
-          </div>
-          <a x-show="whatsappUrl" style="display:none" :href="whatsappUrl" target="_blank" rel="noopener"
-             class="inline-flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-bold text-sm px-6 py-3 rounded-xl transition">
-            💬 Send confirmation on WhatsApp
-          </a>
-          <p x-show="whatsappUrl" style="display:none" class="text-[11px] text-gray-400">WhatsApp opens with your booking message ready. Just press send.</p>
+        <!-- STEP 3 -->
+        <div x-show="bookingStep === 3" style="display:none" class="text-center space-y-2 py-4">
+          <h3 class="text-2xl font-black text-green-600">Booking Confirmed!</h3>
+          <p>Reference: <b x-text="lastBooking ? lastBooking.ref : ''"></b></p>
+          <p x-text="lastBooking ? lastBooking.title + ' · ' + formatDate(lastBooking.date) + ' · ' + lastBooking.total : ''"></p>
+          <a x-show="whatsappUrl" :href="whatsappUrl" target="_blank" rel="noopener" class="inline-block bg-green-500 text-white font-bold px-6 py-3 rounded-xl">Send confirmation on WhatsApp</a>
         </div>
       </div>
 
-      <div x-show="formError" style="display:none" class="px-6 py-3 bg-red-50 border-t border-red-100">
-        <p class="text-xs font-bold text-red-600">⚠️ <span x-text="formError"></span></p>
-      </div>
+      <p x-show="formError" style="display:none" class="px-6 py-3 bg-red-50 text-xs font-bold text-red-600" x-text="formError"></p>
 
-      <div class="px-6 py-4 bg-gray-50 border-t flex items-center justify-between">
-        <button x-show="bookingStep === 2" style="display:none" @click="bookingStep = 1; formError = ''" class="text-xs font-bold text-gray-600">Back</button>
-        <div class="ml-auto flex space-x-3">
-          <button x-show="bookingStep !== 3" @click="closeBookingModal()" class="px-5 py-2.5 rounded-xl border text-xs font-bold text-gray-600 hover:bg-gray-100">Cancel</button>
-          <button x-show="bookingStep === 1" @click="goToPayment()" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold uppercase">Proceed to Pay</button>
-          <button x-show="bookingStep === 2" style="display:none" @click="confirmBooking()" :disabled="isPaying"
-                  class="px-6 py-2.5 rounded-xl bg-[#ff5722] disabled:opacity-60 text-white text-xs font-bold uppercase"><span x-text="isPaying ? 'Processing...' : 'Pay Now'"></span></button>
-          <button x-show="bookingStep === 3" style="display:none" @click="closeBookingModal()" class="px-6 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold uppercase">Done</button>
-        </div>
+      <div class="px-6 py-4 border-t flex justify-end gap-3">
+        <button type="button" x-show="bookingStep === 2" @click="bookingStep = 1; formError = ''" class="mr-auto text-xs font-bold">Back</button>
+        <button type="button" x-show="bookingStep !== 3" @click="closeBookingModal()" class="px-5 py-2.5 rounded-xl border text-xs font-bold">Cancel</button>
+        <button type="button" x-show="bookingStep === 1" @click="goToPayment()" class="px-6 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">Proceed to Pay</button>
+        <button type="button" x-show="bookingStep === 2" @click="confirmBooking()" :disabled="isPaying" class="px-6 py-2.5 rounded-xl bg-[#ff5722] text-white text-xs font-bold" x-text="isPaying ? 'Processing...' : 'Pay Now'"></button>
+        <button type="button" x-show="bookingStep === 3" @click="closeBookingModal()" class="px-6 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold">Done</button>
       </div>
     </div>
   </div>
 
-  <!-- MY TRIPS MODAL -->
-  <div x-show="showMyTrips" style="display:none" @click.self="showMyTrips = false"
-       class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4">
-    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden flex flex-col max-h-[85vh]">
-      <div class="px-6 py-4 bg-gray-900 text-white flex justify-between">
-        <h3 class="text-lg font-black">My Trips</h3>
-        <button @click="showMyTrips = false" class="text-gray-400 hover:text-white text-xl" aria-label="Close">✕</button>
-      </div>
-      <div class="p-6 overflow-y-auto space-y-3 flex-1">
-        <p x-show="myTrips.length === 0" class="text-sm text-gray-500 text-center py-6">No bookings yet.</p>
-        <template x-for="trip in myTrips" :key="trip.ref">
-          <div class="border rounded-2xl p-4 text-sm bg-gray-50">
-            <div class="flex justify-between"><strong x-text="trip.title"></strong>
-              <span class="text-[10px] font-bold uppercase text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full" x-text="trip.type"></span></div>
-            <p class="text-xs text-gray-500 mt-1" x-text="tripSummary(trip)"></p>
-            <div class="flex justify-between mt-2"><span class="text-xs text-gray-400" x-text="'Ref ' + trip.ref"></span><span class="font-black text-[#ff5722]" x-text="trip.total"></span></div>
-          </div>
-        </template>
-      </div>
-      <div class="px-6 py-3 bg-gray-50 border-t flex justify-end" x-show="myTrips.length > 0">
-        <button @click="clearTrips()" class="text-xs font-bold text-red-600">Clear history</button>
-      </div>
+  <!-- MY TRIPS -->
+  <div x-show="showMyTrips" style="display:none" @click.self="showMyTrips = false" class="fixed inset-0 z-[60] flex items-center justify-center bg-black/65 p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 max-h-[85vh] overflow-y-auto space-y-3">
+      <div class="flex justify-between"><h3 class="text-lg font-black">My Trips</h3><button type="button" @click="showMyTrips = false">✕</button></div>
+      <p x-show="myTrips.length === 0" class="text-sm text-gray-500">No bookings yet.</p>
+      <template x-for="trip in myTrips" :key="trip.ref">
+        <div class="border rounded-2xl p-4 text-sm">
+          <strong x-text="trip.title"></strong>
+          <p class="text-xs text-gray-500" x-text="tripSummary(trip)"></p>
+          <p x-text="'Ref ' + trip.ref + ' · ' + trip.total"></p>
+        </div>
+      </template>
+      <button type="button" x-show="myTrips.length > 0" @click="clearTrips()" class="text-xs font-bold text-red-600">Clear history</button>
     </div>
   </div>
 </div>
 
 <!-- CONTACT US -->
-<section id="contact" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
-  <div class="bg-white rounded-3xl shadow-xl border p-6 sm:p-8">
-    <div class="max-w-2xl">
-      <span class="text-xs font-extrabold uppercase tracking-wider text-[#ff5722]">Contact GatiGo</span>
-      <h2 class="text-2xl sm:text-3xl font-black mt-1">Need help with your booking?</h2>
-      <p class="text-sm text-gray-500 mt-2">Send us your question and our support team will get back to you.</p>
-    </div>
-    <form id="contactForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6" novalidate>
-      <input name="name" required placeholder="Full name" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
-      <input name="email" type="email" required placeholder="Email address" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
-      <input name="phone" inputmode="tel" placeholder="Mobile number (optional)" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
-      <input name="subject" required placeholder="Subject" class="px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500">
-      <textarea name="message" required rows="4" placeholder="How can we help?" class="sm:col-span-2 px-4 py-3 rounded-xl border text-sm focus:outline-none focus:border-blue-500"></textarea>
-      <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-3">
-        <button class="bg-gray-900 hover:bg-[#ff5722] text-white font-bold px-6 py-3 rounded-xl transition" type="submit">Send message</button>
-        <p id="contactStatus" class="text-xs font-semibold" role="status"></p>
-      </div>
-    </form>
-  </div>
+<section id="contact" class="max-w-5xl mx-auto px-4 mb-20">
+  <form id="contactForm" class="bg-white rounded-3xl shadow-xl border p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <h2 class="sm:col-span-2 text-2xl font-black">Need help with your booking?</h2>
+    <input name="name" required placeholder="Full name" class="px-4 py-3 rounded-xl border text-sm">
+    <input name="email" type="email" required placeholder="Email address" class="px-4 py-3 rounded-xl border text-sm">
+    <input name="phone" placeholder="Mobile (optional)" class="px-4 py-3 rounded-xl border text-sm">
+    <input name="subject" required placeholder="Subject" class="px-4 py-3 rounded-xl border text-sm">
+    <textarea name="message" required rows="4" placeholder="How can we help?" class="sm:col-span-2 px-4 py-3 rounded-xl border text-sm"></textarea>
+    <button type="submit" class="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl">Send message</button>
+    <p id="contactStatus" class="text-sm font-semibold" role="status"></p>
+  </form>
 </section>
 
 <script>
-document.getElementById('contactForm')?.addEventListener('submit', async (event) => {
+document.getElementById('contactForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
   const status = document.getElementById('contactStatus');
-  const data = Object.fromEntries(new FormData(form).entries());
-  if (!data.name.trim() || !data.subject.trim() || !data.message.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-    status.textContent = 'Please enter a valid name, email, subject, and message.';
-    status.className = 'text-xs font-semibold text-red-600';
-    return;
-  }
   try {
-    const response = await fetch('/api/contact/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || '{{ csrf_token }}' }, body: JSON.stringify(data) });
-    if (!response.ok) throw new Error();
+    const res = await fetch('/api/contact/', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    if (!res.ok) throw new Error();
     form.reset();
-    status.textContent = 'Thanks — your message has been sent.';
-    status.className = 'text-xs font-semibold text-green-600';
-  } catch (error) {
-    status.textContent = 'We could not send your message right now. Please try again or email support.';
-    status.className = 'text-xs font-semibold text-red-600';
+    status.textContent = 'Thanks, your message has been sent.';
+  } catch (e) {
+    status.textContent = 'Could not send your message. Please try again.';
   }
 });
 </script>
@@ -572,15 +327,10 @@ document.addEventListener('alpine:init', () => {
 
   const fmtISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const isoDate = n => { const d = new Date(); d.setDate(d.getDate() + n); return fmtISO(d); };
-  const dt = (n, t) => {
-    const d = new Date(); d.setDate(d.getDate() + n);
-    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' - ' + t;
-  };
-  // card helper: title, from, to, dayOffset, depTime, arrTime, desc, price, rating, image
+  const dt = (n, t) => isoDate(n) + ' - ' + t;
   const c = (title, from, to, d, dep, arr, desc, price, rating, img) =>
     ({ title, from, to, departure: dt(d, dep), arrival: dt(d, arr), desc, price, rating, img: IMG + img });
 
-  // POST JSON helper. On a server error it throws an Error carrying the server reply in err.data
   const postJSON = async (url, payload, csrf) => {
     const res = await fetch(url, {
       method: 'POST', credentials: 'same-origin',
@@ -597,41 +347,30 @@ document.addEventListener('alpine:init', () => {
     return data;
   };
 
-  
   Alpine.data('travelApp', () => ({
-    isLoading: true, whatsappUrl: '', activeTab: 'flights', searchPerformed: false,
-    showFromDropdown: false, showToDropdown: false, showMyTrips: false, showGallery: false, galleryHotel: null,
-    fromCity: 'Mumbai', toCity: 'Goa', startDate: isoDate(1), endDate: '', minDate: isoDate(0),
-
-    showBookingModal: false, selectedItem: null, bookingStep: 1, isPaying: false, formError: '', lastBooking: null,
-    _finalizing: false,
+    isLoading: true, activeTab: 'flights', searchPerformed: false,
+    showMyTrips: false, showGallery: false, galleryHotel: null,
+    fromCity: 'Mumbai', toCity: 'Goa', showFromDropdown: false, showToDropdown: false, startDate: isoDate(1), endDate: '', minDate: isoDate(0),
+    showBookingModal: false, selectedItem: null, bookingStep: 1, isPaying: false,
+    formError: '', lastBooking: null, whatsappUrl: '', _finalizing: false,
     passengerName: '', passengerEmail: '', passengerPhone: '',
 
-    // seats
-    selectedSeats: [],
-    maxSeats: 6,
-    seatRows: Array.from({ length: 20 }, (_, i) => 15 + i),   // rows 15..34
+    selectedSeats: [], bookedSeats: [], maxSeats: 6,
+    seatRows: Array.from({ length: 20 }, (_, i) => 15 + i),
     seatColsLeft: ['A', 'B', 'C'], seatColsRight: ['D', 'E', 'F'],
-    exitRows: [15, 32],
-    blockedSeatsList: ['20C', '20D'],
-    handicappedSeatsList: ['15A', '15F'],
-    bookedSeats: [],
+    blockedSeatsList: ['20C', '20D'], handicappedSeatsList: ['15A', '15F'],
 
     maxPrice: null, searchQuery: '', sortBy: 'low-high',
     budgets: [
-      { label: 'All Prices', value: null }, { label: 'Under ₹1,000', value: 1000 },
-      { label: 'Under ₹5,000', value: 5000 }, { label: 'Under ₹15,000', value: 15000 }
+      { label: 'All Prices', value: null }, { label: 'Under ₹500', value: 500 },
+      { label: 'Under ₹1,000', value: 1000 }, { label: 'Under ₹2,000', value: 2000 }
     ],
 
-    // hotels
     checkInDate: isoDate(1), checkOutDate: isoDate(2),
     roomsCount: 1, adultsCount: 1, childrenCount: 0, purposeOfTravel: 'leisure', specialCode: '',
-    steppers: [
-      { key: 'roomsCount', label: '🛏️ Rooms' }, { key: 'adultsCount', label: '🧑 Adults' }, { key: 'childrenCount', label: '🧒 Children' }
-    ],
+    steppers: [{ key: 'roomsCount', label: 'Rooms' }, { key: 'adultsCount', label: 'Adults' }, { key: 'childrenCount', label: 'Children' }],
     limits: { roomsCount: [1, 6], adultsCount: [1, 10], childrenCount: [0, 6] },
 
-    // cabs
     vehicleType: 'sedan',
     vehicles: [
       { id: 'sedan', label: '4 Seater', sub: 'Sedan / Compact', mult: 1 },
@@ -641,7 +380,7 @@ document.addEventListener('alpine:init', () => {
 
     csrfToken: '{{ csrf_token }}',
     razorpayKeyId: '{{ razorpay_key_id|default:""|escapejs }}',
-    fallbackImg: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#e5e7eb"/><text x="50%" y="50%" fill="#9ca3af" font-size="20" text-anchor="middle">GatiGo</text></svg>'),
+    fallbackImg: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="100%" height="100%" fill="#e5e7eb"/></svg>'),
     myTrips: [],
 
     tabs: [
@@ -653,95 +392,83 @@ document.addEventListener('alpine:init', () => {
       buses: 'Comfortable Bus Services', taxis: 'Reliable Cab Services'
     },
     banners: {
-      flights: { badge: 'Special Offer', title: 'Explore the Skies with GatiGo', desc: 'Non-stop flights across India with top-tier comfort.', img: IMG + 'flight.jpg' },
-      hotels:  { badge: 'Luxury Stays', title: 'Find Your Perfect Stay', desc: 'Handpicked hotels with exclusive discounts.', img: IMG + 'hotel.jpg' },
-      trains:  { badge: 'Scenic Routes', title: 'Comfortable Rail Journeys', desc: 'Travel across the country with live status updates.', img: IMG + 'train.jpg' },
-      buses:   { badge: 'Budget Friendly', title: 'Seamless Bus Bookings', desc: 'From AC sleepers to express buses at the best prices.', img: IMG + 'bus.jpg' },
-      taxis:   { badge: 'Reliable', title: 'Trustworthy Cab Services', desc: 'Affordable and safe rides for your convenience.', img: IMG + 'taxi.jpg' }
+      flights: { badge: 'Special Offer', title: 'Explore the Skies with GatiGo', desc: 'Non-stop flights across India.', img: IMG + 'flight.jpg' },
+      hotels: { badge: 'Luxury Stays', title: 'Find Your Perfect Stay', desc: 'Handpicked hotels with discounts.', img: IMG + 'hotel.jpg' },
+      trains: { badge: 'Scenic Routes', title: 'Comfortable Rail Journeys', desc: 'Travel across the country.', img: IMG + 'train.jpg' },
+      buses: { badge: 'Budget Friendly', title: 'Seamless Bus Bookings', desc: 'AC sleepers and express buses.', img: IMG + 'bus.jpg' },
+      taxis: { badge: 'Reliable', title: 'Trustworthy Cab Services', desc: 'Affordable and safe rides.', img: IMG + 'taxi.jpg' }
     },
-    cities: ['Bengaluru', 'Mumbai', 'New Delhi', 'Hyderabad', 'Chennai', 'Goa', 'Pune', 'Jaipur', 'Kolkata', 'Ahmedabad',
+    cities: ['Bengaluru', 'Bengaluru Airport', 'Mumbai', 'New Delhi', 'Hyderabad', 'Chennai', 'Goa', 'Pune', 'Jaipur', 'Kolkata', 'Ahmedabad',
              'Varanasi', 'Srinagar', 'Coimbatore', 'Agra', 'Vasco da Gama', 'Madurai', 'Kochi', 'Chandigarh', 'Mysuru', 'Udaipur', 'Ooty'],
 
     cardsData: {
       flights: [
-        c('Mumbai to Goa Flight', 'Mumbai', 'Goa', 3, '08:00 AM', '09:15 AM', 'Non-stop quick connection to the beaches of Goa.', 1000, '4.8', 'f1.jpg'),
-        c('Bengaluru to New Delhi Flight', 'Bengaluru', 'New Delhi', 4, '06:30 AM', '09:15 AM', 'Non-stop morning service with full amenities.', 1500, '4.9', 'f2.jpg'),
-        c('Hyderabad to Bengaluru Flight', 'Hyderabad', 'Bengaluru', 5, '09:00 PM', '10:10 PM', 'Frequent daily flights connecting tech hubs.', 500, '4.7', 'f1.jpg'),
-        c('Delhi to Srinagar Flight', 'New Delhi', 'Srinagar', 6, '02:15 PM', '03:45 PM', 'Scenic air route into the valley of Kashmir.', 600, '4.9', 'f2.jpg'),
-        c('Chennai to Mumbai Flight', 'Chennai', 'Mumbai', 7, '10:00 AM', '12:05 PM', 'Daily departures with premium legroom options.', 1100, '4.8', 'f3.jpg')
+        c('Mumbai to Goa Flight', 'Mumbai', 'Goa', 3, '08:00 AM', '09:15 AM', 'Non-stop to the beaches of Goa.', 1000, '4.8', 'f1.jpg'),
+        c('Bengaluru to New Delhi Flight', 'Bengaluru', 'New Delhi', 4, '06:30 AM', '09:15 AM', 'Non-stop morning service.', 1500, '4.9', 'f2.jpg'),
+        c('Hyderabad to Bengaluru Flight', 'Hyderabad', 'Bengaluru', 5, '09:00 PM', '10:10 PM', 'Daily flights between tech hubs.', 500, '4.7', 'f1.jpg'),
+        c('Delhi to Srinagar Flight', 'New Delhi', 'Srinagar', 6, '02:15 PM', '03:45 PM', 'Scenic route into Kashmir.', 600, '4.9', 'f2.jpg'),
+        c('Chennai to Mumbai Flight', 'Chennai', 'Mumbai', 7, '10:00 AM', '12:05 PM', 'Premium legroom options.', 1100, '4.8', 'f3.jpg')
       ],
       hotels: [
-        c('The Taj Mahal Palace', 'Mumbai', 'Mumbai', 3, '02:00 PM', '11:00 AM', 'Legendary heritage hotel overlooking the Gateway of India.', 2000, '4.9', 'h1.jpg'),
-        c('ITC Grand Chola', 'Chennai', 'Chennai', 4, '02:00 PM', '11:00 AM', 'Chola-inspired architecture with world-class facilities.', 1100, '4.8', 'h2.jpg'),
-        c('The Leela Palace', 'Bengaluru', 'Bengaluru', 5, '02:00 PM', '11:00 AM', 'Opulent palace hotel by a serene garden.', 1350, '4.9', 'h3.jpg'),
-        c('Trident Hotel', 'Jaipur', 'Jaipur', 6, '02:00 PM', '11:00 AM', 'Rajasthani hospitality with views of Jal Mahal.', 980, '4.8', 'h4.jpg'),
-        c('JW Marriott Resort & Spa', 'Goa', 'Goa', 7, '02:00 PM', '11:00 AM', 'Beachfront luxury resort with dining and spa.', 1250, '4.9', 'h5.jpg'),
-        c('Ginger Hotels', 'Bengaluru', 'Bengaluru', 3, '12:00 PM', '11:00 AM', 'Smart, value-for-money stays in prime city locations.', 320, '4.4', 'ginger-hotels.jpg'),
-        c('Lords Hotels & Resorts', 'Ahmedabad', 'Ahmedabad', 4, '02:00 PM', '11:00 AM', 'Comfortable business and leisure stays with great hospitality.', 450, '4.5', 'lords-hotels.jpg'),
-        c('Wyndham Hotels & Resorts', 'Pune', 'Pune', 5, '02:00 PM', '11:00 AM', 'Modern rooms and dining from a trusted global brand.', 520, '4.6', 'wyndham-hotels.jpg'),
-        c('DLS Hotels', 'New Delhi', 'New Delhi', 6, '12:00 PM', '11:00 AM', 'Well-located city hotel with essential amenities.', 380, '4.3', 'dls-hotels.jpg')
+        c('The Taj Mahal Palace', 'Mumbai', 'Mumbai', 3, '02:00 PM', '11:00 AM', 'Heritage hotel by the Gateway of India.', 2000, '4.9', 'h1.jpg'),
+        c('ITC Grand Chola', 'Chennai', 'Chennai', 4, '02:00 PM', '11:00 AM', 'Chola-inspired architecture.', 1100, '4.8', 'h2.jpg'),
+        c('The Leela Palace', 'Bengaluru', 'Bengaluru', 5, '02:00 PM', '11:00 AM', 'Palace hotel by a serene garden.', 1350, '4.9', 'h3.jpg'),
+        c('Trident Hotel', 'Jaipur', 'Jaipur', 6, '02:00 PM', '11:00 AM', 'Views of Jal Mahal.', 980, '4.8', 'h4.jpg'),
+        c('JW Marriott Resort & Spa', 'Goa', 'Goa', 7, '02:00 PM', '11:00 AM', 'Beachfront resort and spa.', 1250, '4.9', 'h5.jpg'),
+        c('Ginger Hotels', 'Bengaluru', 'Bengaluru', 3, '12:00 PM', '11:00 AM', 'Value-for-money city stays.', 320, '4.4', 'ginger-hotels.jpg'),
+        c('Lords Hotels & Resorts', 'Ahmedabad', 'Ahmedabad', 4, '02:00 PM', '11:00 AM', 'Business and leisure stays.', 450, '4.5', 'lords-hotels.jpg'),
+        c('Wyndham Hotels & Resorts', 'Pune', 'Pune', 5, '02:00 PM', '11:00 AM', 'Modern rooms and dining.', 520, '4.6', 'wyndham-hotels.jpg'),
+        c('DLS Hotels', 'New Delhi', 'New Delhi', 6, '12:00 PM', '11:00 AM', 'Well-located city hotel.', 380, '4.3', 'dls-hotels.jpg')
       ],
       trains: [
-        c('Mumbai Rajdhani Express', 'Mumbai', 'New Delhi', 3, '05:00 PM', '08:30 AM', 'Premier overnight train with meals included.', 240, '4.8', 't1.jpg'),
-        c('Vande Bharat Express', 'New Delhi', 'Varanasi', 4, '06:00 AM', '02:00 PM', 'Semi-high-speed train with modern interiors.', 700, '4.9', 't2.jpg'),
-        c('Chennai-Bengaluru Shatabdi', 'Chennai', 'Bengaluru', 5, '06:00 AM', '10:30 AM', 'Intercity chair car service with snacks.', 800, '4.7', 't3.jpg'),
-        c('Goa Express', 'Vasco da Gama', 'Goa', 6, '08:30 AM', '11:45 AM', 'Scenic route crossing the Western Ghats.', 950, '4.8', 't4.jpg')
+        c('Mumbai Rajdhani Express', 'Mumbai', 'New Delhi', 3, '05:00 PM', '08:30 AM', 'Overnight train with meals.', 240, '4.8', 't1.jpg'),
+        c('Vande Bharat Express', 'New Delhi', 'Varanasi', 4, '06:00 AM', '02:00 PM', 'Semi-high-speed train.', 700, '4.9', 't2.jpg'),
+        c('Chennai-Bengaluru Shatabdi', 'Chennai', 'Bengaluru', 5, '06:00 AM', '10:30 AM', 'Chair car with snacks.', 800, '4.7', 't3.jpg'),
+        c('Goa Express', 'Vasco da Gama', 'Goa', 6, '08:30 AM', '11:45 AM', 'Scenic Western Ghats route.', 950, '4.8', 't4.jpg')
       ],
       buses: [
-        c('KSRTC Airavat Club Class AC', 'Bengaluru', 'Goa', 3, '09:30 PM', '07:00 AM', 'Premium multi-axle AC sleeper coach.', 550, '4.7', 'b1.jpg'),
-        c('Neeta Travels Volvo Multi-Axle', 'Mumbai', 'Pune', 4, '07:00 AM', '10:30 AM', 'Highway transit with reclining seats and charging ports.', 600, '4.6', 'b2.jpg'),
-        c('Orange Tours Sleeper', 'Hyderabad', 'Bengaluru', 5, '10:00 PM', '06:00 AM', 'Reliable overnight service with entertainment screens.', 750, '4.8', 'b3.jpg'),
-        c('SRS Travels Luxury AC', 'Chennai', 'Madurai', 6, '09:00 PM', '04:30 AM', 'Air-conditioned sleeper bus with bottled water.', 650, '4.5', 'b4.jpg')
+        c('KSRTC Airavat Club Class AC', 'Bengaluru', 'Goa', 3, '09:30 PM', '07:00 AM', 'Multi-axle AC sleeper.', 550, '4.7', 'b1.jpg'),
+        c('Neeta Travels Volvo Multi-Axle', 'Mumbai', 'Pune', 4, '07:00 AM', '10:30 AM', 'Reclining seats and charging.', 600, '4.6', 'b2.jpg'),
+        c('Orange Tours Sleeper', 'Hyderabad', 'Bengaluru', 5, '10:00 PM', '06:00 AM', 'Reliable overnight service.', 750, '4.8', 'b3.jpg'),
+        c('SRS Travels Luxury AC', 'Chennai', 'Madurai', 6, '09:00 PM', '04:30 AM', 'AC sleeper with water.', 650, '4.5', 'b4.jpg')
       ],
       taxis: [
-        c('Bengaluru Airport Drop', 'Bengaluru', 'Bengaluru Airport', 3, '09:00 AM', '10:00 AM', 'Hassle-free airport cab with verified drivers.', 450, '4.8', 'c1.jpg'),
-        c('Mumbai to Pune Expressway Cab', 'Mumbai', 'Pune', 4, '02:00 PM', '05:30 PM', 'Comfortable AC sedan across the expressway.', 270, '4.9', 'c2.jpg'),
-        c('Coimbatore to Ooty Hill Cab', 'Coimbatore', 'Ooty', 5, '08:00 AM', '11:30 AM', 'Mountain-ready cab with experienced hill drivers.', 220, '4.8', 'c3.jpg'),
-        c('Delhi to Agra Taj Mahal Cab', 'New Delhi', 'Agra', 6, '07:00 AM', '10:30 AM', 'Same-day cab tour with sightseeing options.', 340, '4.9', 'c4.jpg')
+        c('Bengaluru Airport Drop', 'Bengaluru', 'Bengaluru Airport', 3, '09:00 AM', '10:00 AM', 'Airport cab with verified drivers.', 450, '4.8', 'c1.jpg'),
+        c('Mumbai to Pune Expressway Cab', 'Mumbai', 'Pune', 4, '02:00 PM', '05:30 PM', 'Comfortable AC sedan.', 270, '4.9', 'c2.jpg'),
+        c('Coimbatore to Ooty Hill Cab', 'Coimbatore', 'Ooty', 5, '08:00 AM', '11:30 AM', 'Experienced hill drivers.', 220, '4.8', 'c3.jpg'),
+        c('Delhi to Agra Taj Mahal Cab', 'New Delhi', 'Agra', 6, '07:00 AM', '10:30 AM', 'Same-day tour option.', 340, '4.9', 'c4.jpg')
       ]
     },
 
     init() {
       this.myTrips = this.loadTrips();
       const p = new URLSearchParams(window.location.search);
-      const tab = p.get('tab'), q = p.get('q'), city = p.get('city');
-      if (tab && this.tabs.some(t => t.id === tab)) this.activeTab = tab;
-      if (q) this.searchQuery = q;
-      if (city && this.cities.includes(city)) { this.fromCity = city; this.searchPerformed = true; }
-      setTimeout(() => {
-        this.isLoading = false;
-        if (tab || q || city) {
-          this.$nextTick(() => { const m = document.querySelector('main'); if (m) m.scrollIntoView({ behavior: 'smooth' }); });
-        }
-      }, 800);
+      const tab = p.get('tab'), city = p.get('city');
+      if (this.tabs.some(t => t.id === tab)) this.activeTab = tab;
+      this.searchQuery = p.get('q') || '';
+      if (this.cities.includes(city)) { this.fromCity = city; this.searchPerformed = true; }
+      setTimeout(() => { this.isLoading = false; }, 800);
     },
 
-    /* ---------- computed ---------- */
-    get priceLabel() { return this.activeTab === 'hotels' ? 'Per night from' : 'Starting from'; },
+        get priceLabel() { return this.activeTab === 'hotels' ? 'Per night from' : 'Starting from'; },
     get hasSeatMap() { return ['flights', 'trains', 'buses'].includes(this.activeTab); },
     get currentVehicle() { return this.vehicles.find(v => v.id === this.vehicleType) || this.vehicles[0]; },
     get matchingCards() {
-      const from = this.fromCity.toLowerCase(), to = this.toCity.toLowerCase();
-      return (this.cardsData[this.activeTab] || []).filter(i => {
-        const f = i.from.toLowerCase(), t = i.to.toLowerCase();
-        if (this.activeTab === 'hotels') return t === to || t === from;
-        return (f === from && t === to) || (f === to && t === from);
-      });
+      return this.cardsData[this.activeTab].filter(i =>
+        this.activeTab === 'hotels' ? i.from === this.fromCity : i.from === this.fromCity && i.to === this.toCity);
     },
     get hasExactMatches() { return this.matchingCards.length > 0; },
     get currentCards() {
-      let items = (this.searchPerformed && this.hasExactMatches) ? this.matchingCards : (this.cardsData[this.activeTab] || []);
+      let items = this.searchPerformed && this.hasExactMatches ? this.matchingCards : this.cardsData[this.activeTab];
       const q = this.searchQuery.trim().toLowerCase();
       if (q) items = items.filter(i => (i.title + ' ' + i.from + ' ' + i.to).toLowerCase().includes(q));
       if (this.maxPrice !== null) items = items.filter(i => i.price <= this.maxPrice);
       return items.slice().sort((a, b) =>
         this.sortBy === 'high-low' ? b.price - a.price :
-        this.sortBy === 'rating' ? parseFloat(b.rating) - parseFloat(a.rating) :
-        a.price - b.price);
+        this.sortBy === 'rating' ? b.rating - a.rating : a.price - b.price);
     },
     get nightsCount() {
-      if (!this.checkInDate || !this.checkOutDate) return 0;
-      const diff = Math.round((new Date(this.checkOutDate + 'T00:00:00') - new Date(this.checkInDate + 'T00:00:00')) / 86400000);
+      const diff = Math.round((new Date(this.checkOutDate) - new Date(this.checkInDate)) / 86400000);
       return diff > 0 ? diff : 0;
     },
     get routeLabel() {
@@ -749,140 +476,104 @@ document.addEventListener('alpine:init', () => {
       return this.activeTab === 'hotels' ? this.selectedItem.to : this.selectedItem.from + ' ➔ ' + this.selectedItem.to;
     },
 
-    onStartDateChange() {
-  if (!this.startDate) return;
-  if (this.minDate && this.startDate < this.minDate) {
-    this.startDate = this.minDate;
-  }
-  if (this.endDate && this.endDate < this.startDate) {
-    this.endDate = this.startDate;
-  }
-  if (this.activeTab === 'hotels') {
-    if (typeof this.checkInDate !== 'undefined') this.checkInDate = this.startDate;
-    if (typeof this.checkOutDate !== 'undefined' && this.endDate) this.checkOutDate = this.endDate;
-    if (typeof this.onCheckInChange === 'function') this.onCheckInChange();
-  }
-},
-
-onEndDateChange() {
-  if (!this.endDate) return;
-  const minAllowed = this.startDate || this.minDate;
-  if (minAllowed && this.endDate < minAllowed) {
-    this.endDate = minAllowed;
-  }
-  if (this.activeTab === 'hotels' && typeof this.checkOutDate !== 'undefined') {
-    this.checkOutDate = this.endDate;
-  }
-},
-
-clearStartDate() {
-  this.startDate = '';
-  if (this.$refs && this.$refs.startDateInput) {
-    this.$refs.startDateInput.value = '';
-  }
-  if (typeof this.checkInDate !== 'undefined') {
-    this.checkInDate = '';
-  }
-},
-
-clearEndDate() {
-  this.endDate = '';
-  if (this.$refs && this.$refs.endDateInput) {
-    this.$refs.endDateInput.value = '';
-  }
-  if (typeof this.checkOutDate !== 'undefined') {
-    this.checkOutDate = '';
-  }
-},
-
-    /* ---------- helpers ---------- */
-    // '10 Oct 2026 - 09:00 PM'  ->  '09:00 PM'
-    timeOf(s) { return (s && s.includes(' - ')) ? s.split(' - ').pop().trim() : ''; },
+    timeOf(s) { return s ? s.split(' - ').pop() : ''; },
     inr(n) { return '₹' + Math.round(n || 0).toLocaleString('en-IN'); },
     formatDate(s) {
-      if (!s) return '';
-      const d = new Date(s + 'T00:00:00');
-      return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' });
-    },
-    getDayOfWeek(s) {
-      if (!s) return '';
-      const d = new Date(s + 'T00:00:00');
-      return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { weekday: 'long' });
+      return s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     },
     addDays(s, n) {
       if (!s) return '';
       const d = new Date(s + 'T00:00:00');
-      if (isNaN(d)) return '';
       d.setDate(d.getDate() + n);
       return fmtISO(d);
     },
-    vehiclePrice(v) {
-      const base = this.selectedItem ? Number(this.selectedItem.price) || 0 : 0;
-      return Math.round(base * v.mult / 10) * 10;
+    vehiclePrice(v) { return Math.round((this.selectedItem ? this.selectedItem.price : 0) * v.mult / 10) * 10; },
+    startDateLabel() {
+      return this.activeTab === 'hotels' ? 'Check-in' : 'Departure';
     },
-    tripSummary(trip) {
-      if (trip.type === 'hotels') {
-        return this.formatDate(trip.checkIn) + ' → ' + this.formatDate(trip.checkOut) + ' · ' + trip.rooms + ' room(s)';
-      }
-      return trip.from + ' ➔ ' + trip.to + ' · ' + this.formatDate(trip.date) + ' · ' + (trip.seats || []).join(', ');
+    endDateLabel() {
+      return this.activeTab === 'hotels' ? 'Check-out' : 'Return (Optional)';
     },
-
-    /* ---------- search ---------- */
-    setTab(id) {
-      this.activeTab = id;
-      this.searchPerformed = false;
-      this.searchQuery = '';
-      this.maxPrice = null;
-      this.syncEndDate();
-      if (id === 'hotels') {
-        this.checkInDate = this.startDate;
-        this.checkOutDate = this.endDate && this.endDate > this.startDate ? this.endDate : this.addDays(this.startDate, 1);
-      }
+    optionalEndHint() {
+      return this.activeTab === 'hotels' ? 'Select check-out' : 'Add return date';
     },
-    swapCities() { [this.fromCity, this.toCity] = [this.toCity, this.fromCity]; },
-    searchRoutes() {
-      this.formError = '';
-      if (this.activeTab !== 'hotels' && this.fromCity === this.toCity) {
-        this.formError = 'From and To cities must be different.';
-        return;
-      }
-      this.syncEndDate();
+    getDayOfWeek(s) {
+      return s ? new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long' }) : '';
+    },
+    onStartDateChange() {
+      if (!this.startDate) return;
+      if (this.minDate && this.startDate < this.minDate) this.startDate = this.minDate;
+      if (this.endDate && this.endDate < this.startDate) this.endDate = this.startDate;
       if (this.activeTab === 'hotels') {
         this.checkInDate = this.startDate;
-        this.checkOutDate = this.endDate && this.endDate > this.startDate ? this.endDate : this.addDays(this.startDate, 1);
+        if (this.endDate) this.checkOutDate = this.endDate;
       }
-      this.searchQuery = '';
-      this.maxPrice = null;
-      this.searchPerformed = true;
-      this.$nextTick(() => { const main = this.$root.querySelector('main'); if (main) main.scrollIntoView({ behavior: 'smooth' }); });
     },
-    openDatePicker() {
-      const i = this.$refs.dateInput;
-      try { i.showPicker ? i.showPicker() : i.focus(); } catch (e) { i.focus(); }
+    onEndDateChange() {
+      if (!this.endDate) return;
+      const floor = this.startDate || this.minDate;
+      if (floor && this.endDate < floor) this.endDate = floor;
+      if (this.activeTab === 'hotels') this.checkOutDate = this.endDate;
+    },
+    clearStartDate() {
+      this.startDate = '';
+      if (this.$refs && this.$refs.startDateInput) this.$refs.startDateInput.value = '';
+      this.checkInDate = '';
+    },
+    clearEndDate() {
+      this.endDate = '';
+      if (this.$refs && this.$refs.endDateInput) this.$refs.endDateInput.value = '';
+      this.checkOutDate = '';
+    },
+    searchRoutes() {
+      this.showFromDropdown = false;
+      this.showToDropdown = false;
+      this.searchPerformed = true;
+    },
+
+    tripSummary(t) {
+      if (t.type === 'hotels') return this.formatDate(t.checkIn) + ' → ' + this.formatDate(t.checkOut) + ' · ' + t.rooms + ' room(s)';
+      return t.from + ' ➔ ' + t.to + ' · ' + this.formatDate(t.date) + ' · ' + (t.seats || []).join(', ');
+    },
+
+    startDateLabel() { return this.activeTab === 'hotels' ? 'Check-in' : 'Journey date'; },
+    endDateLabel() { return this.activeTab === 'hotels' ? 'Check-out' : 'Return (optional)'; },
+    endDateMin() {
+      if (!this.startDate) return this.minDate;
+      return this.activeTab === 'hotels' ? this.addDays(this.startDate, 1) : this.startDate;
+    },
+    syncEndDate() {
+      if (this.startDate && this.startDate < this.minDate) this.startDate = this.minDate;
+      if (this.startDate && this.endDate && this.endDate < this.endDateMin()) this.endDate = this.endDateMin();
+    },
+    setTab(id) { this.activeTab = id; this.searchPerformed = false; this.searchQuery = ''; this.maxPrice = null; this.syncEndDate(); },
+    swapCities() { [this.fromCity, this.toCity] = [this.toCity, this.fromCity]; },
+    searchRoutes() {
+      if (!this.startDate) { alert('Please select a date.'); return; }
+      if (this.activeTab !== 'hotels' && this.fromCity === this.toCity) { alert('From and To must be different.'); return; }
+      this.syncEndDate();
+      this.searchQuery = ''; this.maxPrice = null; this.searchPerformed = true;
+      this.$nextTick(() => this.$root.querySelector('main').scrollIntoView({ behavior: 'smooth' }));
     },
     onCheckInChange() {
-      this.startDate = this.checkInDate;
-      if (!this.checkOutDate || this.checkOutDate <= this.checkInDate) this.checkOutDate = this.addDays(this.checkInDate, 1);
-      this.endDate = this.checkOutDate;
+      if (this.checkOutDate <= this.checkInDate) this.checkOutDate = this.addDays(this.checkInDate, 1);
     },
     handleImageClick(item) {
       if (this.activeTab === 'hotels') { this.galleryHotel = item; this.showGallery = true; }
     },
 
-    /* ---------- booking modal ---------- */
     openBookingModal(item) {
+      if (!this.startDate) { alert('Please select a date first.'); return; }
+      this.syncEndDate();
       this.selectedItem = item;
       this.bookingStep = 1; this.formError = ''; this.isPaying = false; this.lastBooking = null; this.whatsappUrl = '';
-      this.selectedSeats = [];
-      this.vehicleType = 'sedan';
-      this.buildBookedSeats();
-      this.loadTakenSeats();   // adds seats that are REALLY taken (from the server)
+      this.selectedSeats = []; this.bookedSeats = []; this.vehicleType = 'sedan';
       this.checkInDate = this.startDate;
-      this.checkOutDate = this.endDate && this.endDate > this.startDate ? this.endDate : this.addDays(this.startDate, 1);
-      this.endDate = this.checkOutDate;
+      this.checkOutDate = this.endDate > this.startDate ? this.endDate : this.addDays(this.startDate, 1);
       this.roomsCount = 1; this.adultsCount = 1; this.childrenCount = 0;
       this.purposeOfTravel = 'leisure'; this.specialCode = '';
       this.showBookingModal = true;
+      this.loadTakenSeats();
     },
     closeBookingModal() { this.showBookingModal = false; this.bookingStep = 1; this.formError = ''; this.isPaying = false; },
     closeAllModals() { this.closeBookingModal(); this.showMyTrips = false; this.showGallery = false; },
@@ -891,200 +582,111 @@ clearEndDate() {
       this[key] = Math.min(hi, Math.max(lo, this[key] + delta));
     },
 
-    /* ---------- seats ---------- */
-    seatSeed(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; },
-    // Demo data: pseudo-random booked seats (same trip + date always gives the same result).
-    // Real bookings from the server are merged in by loadTakenSeats().
-    buildBookedSeats() {
-      let s = this.seatSeed(this.selectedItem.title + this.startDate);
-      const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
-      const special = [...this.blockedSeatsList, ...this.handicappedSeatsList];
-      const out = [];
-      this.seatRows.forEach(r => [...this.seatColsLeft, ...this.seatColsRight].forEach(col => {
-        const id = '' + r + col;
-        if (!special.includes(id) && rnd() < 0.28) out.push(id);
-      }));
-      this.bookedSeats = out;
-    },
-    // Asks Django which seats are really booked/held. If the URL doesn't exist, nothing breaks
-    // (the server still blocks double booking when creating the order).
     async loadTakenSeats() {
-      if (!this.hasSeatMap || !this.selectedItem) return;
+      if (!this.hasSeatMap) return;
       try {
-        const url = '/api/booked-seats/?title=' + encodeURIComponent(this.selectedItem.title) +
-                    '&date=' + encodeURIComponent(this.startDate);
-        const res = await fetch(url, { credentials: 'same-origin' });
-        if (!res.ok) return;
-        const data = await res.json();
-        this.markSeatsTaken(data.booked_seats || []);
-      } catch (e) { /* ignore */ }
+        const res = await fetch('/api/booked-seats/?title=' + encodeURIComponent(this.selectedItem.title) + '&date=' + this.startDate);
+        if (res.ok) this.markSeatsTaken((await res.json()).booked_seats || []);
+      } catch (e) {}
     },
     markSeatsTaken(list) {
-      this.bookedSeats = Array.from(new Set([...this.bookedSeats, ...list]));
+      this.bookedSeats = [...new Set([...this.bookedSeats, ...list])];
       this.selectedSeats = this.selectedSeats.filter(s => !list.includes(s));
     },
     isSeatSelectable(seat) {
-      return !this.bookedSeats.includes(seat) && !this.blockedSeatsList.includes(seat) && !this.handicappedSeatsList.includes(seat);
+      return ![...this.bookedSeats, ...this.blockedSeatsList, ...this.handicappedSeatsList].includes(seat);
     },
     seatClass(seat) {
-      if (this.bookedSeats.includes(seat)) return 'bg-gray-300 border-gray-300 text-gray-600 cursor-not-allowed';
-      if (this.blockedSeatsList.includes(seat)) return 'bg-red-500 border-red-500 text-white cursor-not-allowed';
-      if (this.handicappedSeatsList.includes(seat)) return 'bg-blue-800 border-blue-800 text-white cursor-not-allowed';
-      if (this.selectedSeats.includes(seat)) return 'bg-green-500 border-green-500 text-white';
-      return 'bg-blue-50 border-blue-300 text-blue-700 hover:bg-blue-100';
+      if (!this.isSeatSelectable(seat)) return 'bg-gray-300 text-gray-600 cursor-not-allowed';
+      return this.selectedSeats.includes(seat) ? 'bg-green-500 text-white' : 'bg-blue-50 text-blue-700';
     },
     toggleSeat(seat) {
       if (!this.isSeatSelectable(seat)) return;
-      if (this.selectedSeats.includes(seat)) {
-        this.selectedSeats = this.selectedSeats.filter(s => s !== seat);
-        return;
-      }
-      if (this.selectedSeats.length >= this.maxSeats) {
-        this.formError = 'You can book up to ' + this.maxSeats + ' seats at a time.';
-        return;
-      }
       this.formError = '';
-      this.selectedSeats = [...this.selectedSeats, seat];
+      if (this.selectedSeats.includes(seat)) this.selectedSeats = this.selectedSeats.filter(s => s !== seat);
+      else if (this.selectedSeats.length < this.maxSeats) this.selectedSeats = [...this.selectedSeats, seat];
+      else this.formError = 'You can book up to ' + this.maxSeats + ' seats.';
     },
-
     goToPayment() {
       this.formError = '';
-      if (!this.passengerName.trim()) { this.formError = 'Please enter your name.'; return; }
       const email = this.passengerEmail.trim();
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { this.formError = 'Please enter a valid email address.'; return; }
-      if (!/^[6-9]\d{9}$/.test(this.passengerPhone.trim())) { this.formError = 'Please enter a valid 10-digit Indian mobile number.'; return; }
-      if (this.activeTab === 'hotels') {
-        if (this.nightsCount <= 0) { this.formError = 'Check-out must be after check-in.'; return; }
-      } else if (this.activeTab === 'taxis') {
-        this.selectedSeats = [this.currentVehicle.label];
-      } else if (this.selectedSeats.length === 0) {
-        this.formError = 'Please select at least one seat.'; return;
-      }
+      if (!this.passengerName.trim()) this.formError = 'Please enter your name.';
+      else if (email && !/^\S+@\S+\.\S+$/.test(email)) this.formError = 'Please enter a valid email.';
+      else if (!/^[6-9]\d{9}$/.test(this.passengerPhone.trim())) this.formError = 'Please enter a valid 10-digit mobile number.';
+      else if (this.activeTab === 'hotels' && this.nightsCount <= 0) this.formError = 'Check-out must be after check-in.';
+      else if (this.hasSeatMap && !this.selectedSeats.length) this.formError = 'Please select at least one seat.';
+      if (this.formError) return;
+      if (this.activeTab === 'taxis') this.selectedSeats = [this.currentVehicle.label];
       this.bookingStep = 2;
     },
 
-    /* ---------- pricing ---------- */
     calculateGrossTotal() {
       if (!this.selectedItem) return 0;
-      const p = Number(this.selectedItem.price) || 0;
-      if (this.activeTab === 'hotels') return p * this.roomsCount * this.nightsCount;
+      if (this.activeTab === 'hotels') return this.selectedItem.price * this.roomsCount * this.nightsCount;
       if (this.activeTab === 'taxis') return this.vehiclePrice(this.currentVehicle);
-      return p * this.selectedSeats.length;
+      return this.selectedItem.price * this.selectedSeats.length;
     },
     calculateRawTotal() { return this.calculateGrossTotal() * 0.9; },
     calculateTotal() { return this.inr(this.calculateRawTotal()); },
 
-    /* ---------- payment ---------- */
     async confirmBooking() {
-      if (this.isPaying || !this.selectedItem) return;
+      if (this.isPaying) return;
       this.formError = '';
-      if (typeof Razorpay === 'undefined') { this.formError = 'Payment gateway failed to load. Check your connection.'; return; }
-      if (!this.razorpayKeyId) { this.formError = 'Payment is not configured (razorpay_key_id missing).'; return; }
-      const amountInPaise = Math.round(this.calculateRawTotal() * 100);
-      if (amountInPaise < 100) { this.formError = 'Invalid amount. Please review your selection.'; return; }
-
+      if (typeof Razorpay === 'undefined' || !this.razorpayKeyId) { this.formError = 'Payment is not available. Check the Razorpay setup.'; return; }
       this.isPaying = true;
       const isHotel = this.activeTab === 'hotels';
-      let order;
       try {
-        // The server needs service_type, title, travel_date and seats to reserve seats BEFORE taking money.
-        order = await postJSON('/api/create-order/', {
-          amount: amountInPaise,
-          service_type: this.activeTab,
-          title: this.selectedItem.title,
-          travel_date: isHotel ? this.checkInDate : this.startDate,   // YYYY-MM-DD
-          seats: isHotel ? [] : [...this.selectedSeats]
+        const order = await postJSON('/api/create-order/', {
+          amount: Math.round(this.calculateRawTotal() * 100), service_type: this.activeTab, title: this.selectedItem.title,
+          travel_date: isHotel ? this.checkInDate : this.startDate, seats: isHotel ? [] : [...this.selectedSeats]
         }, this.csrfToken);
-      } catch (err) {
-        this.isPaying = false;
-        // Someone else grabbed a seat first: grey it out and send the customer back to pick again.
-        const clash = err.data && err.data.conflict_seats;
-        if (clash && clash.length) {
-          this.markSeatsTaken(clash);
-          this.bookingStep = 1;
-          this.formError = 'Seat(s) ' + clash.join(', ') + ' were just booked by someone else. Please choose different seats.';
-        } else {
-          this.formError = 'Could not start payment: ' + err.message;
-        }
-        return;
-      }
-
-      const options = {
-        key: this.razorpayKeyId, amount: order.amount, currency: order.currency || 'INR', order_id: order.order_id,
-        name: 'GatiGo', description: this.selectedItem.title,
-        prefill: { name: this.passengerName, email: this.passengerEmail, contact: this.passengerPhone },
-        notes: isHotel
-          ? { hotel: this.selectedItem.title, check_in: this.checkInDate, check_out: this.checkOutDate, rooms: this.roomsCount }
-          : { from_city: this.selectedItem.from, to_city: this.selectedItem.to, travel_date: this.startDate, seats: this.selectedSeats.join(', ') },
-        theme: { color: '#ff5722' },
-        handler: resp => { this.finalizeBooking(resp); },
-        modal: { ondismiss: () => {
-          if (this.bookingStep !== 3 && !this._finalizing) {
-            this.isPaying = false;
-            this.formError = 'Payment was cancelled. You can try again anytime.';
-          }
-        } }
-      };
-      try {
-        const rzp = new Razorpay(options);
-        rzp.on('payment.failed', r => {
-          this.isPaying = false;
-          this.formError = 'Payment failed: ' + ((r && r.error && r.error.description) || 'please try again.');
+        const rzp = new Razorpay({
+          key: this.razorpayKeyId, amount: order.amount, currency: order.currency || 'INR', order_id: order.order_id,
+          name: 'GatiGo', description: this.selectedItem.title,
+          prefill: { name: this.passengerName, email: this.passengerEmail, contact: this.passengerPhone },
+          handler: resp => this.finalizeBooking(resp),
+          modal: { ondismiss: () => { if (!this._finalizing && this.bookingStep !== 3) this.isPaying = false; } }
         });
+        rzp.on('payment.failed', () => { this.isPaying = false; this.formError = 'Payment failed. Please try again.'; });
         rzp.open();
       } catch (err) {
-        this.isPaying = false; this.formError = 'Could not start payment. Please try again.';
+        this.isPaying = false;
+        const clash = err.data && err.data.conflict_seats;
+        if (clash && clash.length) { this.markSeatsTaken(clash); this.bookingStep = 1; }
+        this.formError = 'Could not start payment: ' + err.message;
       }
     },
-
-    clearEndDate() {
-  this.endDate = '';
-  if (typeof this.checkOutDate !== 'undefined') {
-    this.checkOutDate = '';
-  }
-  if (this.$refs && this.$refs.endDateInput) {
-    this.$refs.endDateInput.value = '';
-  }
-},
-
     async finalizeBooking(rz) {
       this._finalizing = true;
       const isHotel = this.activeTab === 'hotels';
+      const item = this.selectedItem;
       const b = {
-        ref: 'GG' + Date.now().toString(36).toUpperCase(),
-        type: this.activeTab, title: this.selectedItem.title,
-        from: this.selectedItem.from, to: this.selectedItem.to,
+        ref: 'GG' + Date.now().toString(36).toUpperCase(), type: this.activeTab, title: item.title, from: item.from, to: item.to,
         date: isHotel ? this.checkInDate : this.startDate,
         checkIn: isHotel ? this.checkInDate : null, checkOut: isHotel ? this.checkOutDate : null,
-        nights: isHotel ? this.nightsCount : null, rooms: isHotel ? this.roomsCount : null,
-        guests: isHotel ? this.adultsCount + this.childrenCount : null,
-        purpose: isHotel ? this.purposeOfTravel : null,
-        seats: isHotel ? [] : [...this.selectedSeats],
-        name: this.passengerName.trim(), email: this.passengerEmail.trim(), phone: this.passengerPhone.trim(),
-        total: this.calculateTotal()
+        rooms: isHotel ? this.roomsCount : null, seats: isHotel ? [] : [...this.selectedSeats], total: this.calculateTotal()
       };
       try {
         const data = await postJSON('/api/save-booking/', {
-          service_type: b.type, title: b.title, passenger_name: b.name, passenger_email: b.email, passenger_phone: b.phone,
-          seats: b.seats, travel_date: b.date, check_in: b.checkIn, check_out: b.checkOut, nights: b.nights,
-          rooms: b.rooms, guests: b.guests, purpose_of_travel: b.purpose, special_code: this.specialCode || null,
-          reference: b.ref, from_city: b.from, to_city: b.to,
-          departure_time: isHotel ? '' : this.timeOf(this.selectedItem.departure),
-          arrival_time: isHotel ? '' : this.timeOf(this.selectedItem.arrival),
+          service_type: b.type, title: b.title, reference: b.ref, from_city: b.from, to_city: b.to,
+          passenger_name: this.passengerName.trim(), passenger_email: this.passengerEmail.trim(), passenger_phone: this.passengerPhone.trim(),
+          seats: b.seats, travel_date: b.date, check_in: b.checkIn, check_out: b.checkOut,
+          nights: isHotel ? this.nightsCount : null, rooms: b.rooms,
+          guests: isHotel ? this.adultsCount + this.childrenCount : null,
+          purpose_of_travel: isHotel ? this.purposeOfTravel : null, special_code: this.specialCode || null,
+          departure_time: isHotel ? '' : this.timeOf(item.departure), arrival_time: isHotel ? '' : this.timeOf(item.arrival),
           razorpay_order_id: rz.razorpay_order_id, razorpay_payment_id: rz.razorpay_payment_id, razorpay_signature: rz.razorpay_signature
         }, this.csrfToken);
-        if (data.is_first_booking && data.message) alert(data.message);
         this.saveNewBooking(b);
-        this.whatsappUrl = data.whatsapp_url || '';
-        this.lastBooking = b; this.formError = ''; this.bookingStep = 3;
+        this.lastBooking = b; this.whatsappUrl = data.whatsapp_url || ''; this.bookingStep = 3;
+        if (data.is_first_booking && data.message) alert(data.message);
       } catch (err) {
-        this.formError = 'Payment succeeded (ID: ' + rz.razorpay_payment_id + ') but saving the booking failed (' + err.message + '). Please contact support with this ID.';
+        this.formError = 'Payment succeeded (ID: ' + rz.razorpay_payment_id + ') but saving failed. Please contact support with this ID.';
       } finally {
         this.isPaying = false; this._finalizing = false;
       }
     },
 
-    /* ---------- my trips ---------- */
     loadTrips() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; } },
     saveNewBooking(b) {
       this.myTrips = [b, ...this.myTrips];
