@@ -74,7 +74,7 @@
                     <span class="absolute bottom-0 left-0 h-0.5 bg-blue-600 rounded-full transition-all duration-300 {% if request.resolver_match.url_name == 'about_view' %}w-full{% else %}w-0 group-hover:w-full{% endif %}"></span>
                 </a>
                 <a href="{% url 'contact_view' %}" class="relative py-2 {% if request.resolver_match.url_name == 'contact_view' %}text-blue-600{% else %}hover:text-blue-600{% endif %} transition group">
-                    Contact
+                    Contact Us
                     <span class="absolute bottom-0 left-0 h-0.5 bg-blue-600 rounded-full transition-all duration-300 {% if request.resolver_match.url_name == 'contact_view' %}w-full{% else %}w-0 group-hover:w-full{% endif %}"></span>
                 </a>
             </nav>
@@ -143,7 +143,7 @@
               <li><a href="{% url 'home_view' %}" class="hover:text-amber-400 transition">Home</a></li>
               <li><a href="{% url 'about_view' %}" class="hover:text-amber-400 transition">Our Story</a></li>
               <li><a href="{% url 'index_view' %}" class="hover:text-amber-400 transition">Services</a></li>
-              <li><a href="{% url 'contact_view' %}" class="hover:text-amber-400 transition">Contact</a></li>
+              <li><a href="{% url 'contact_view' %}" class="hover:text-amber-400 transition">Contact Us</a></li>
             </ul>
           </div>
 
