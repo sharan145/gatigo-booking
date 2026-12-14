@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+    <!-- Details Container -->
+    <div class="max-w-4xl mx-auto mt-16 p-8 md:p-12 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-2xl space-y-10">
+        
+        <!-- Feature Overview Header -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left border-b border-gray-800 pb-8">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 shrink-0">
+                <i data-lucide="percent" class="w-10 h-10"></i>
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-white">Smart Fare Matching</h2>
+                <p class="text-emerald-400 font-medium text-sm">Transparent Pricing Architecture</p>
+                <p class="text-gray-400 text-sm leading-relaxed pt-1">
+                    Our platform dynamically monitors live inventory pools to offer optimized ticket classes that fit every traveler's budget.
+                </p>
+            </div>
+        </div>
+
+        <!-- Key Benefits Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="p-6 rounded-xl bg-gray-950/60 border border-gray-800/80 space-y-3">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-white">Zero Hidden Fees</h3>
+                <p class="text-sm text-gray-400">
+                    What you see on the selection screen is exactly what you pay at checkout. No surprise service charges or inflated processing tolls.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-xl bg-gray-950/60 border border-gray-800/80 space-y-3">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-semibold text-white">Direct Operator Rates</h3>
+                <p class="text-sm text-gray-400">
+                    We partner directly with leading transit networks to pass volume discounts and promotional deals directly back to you.
+                </p>
+            </div>
+        </div>
+
+        <!-- Callout Quote -->
+        <blockquote class="italic text-gray-200 border-l-4 border-emerald-500 pl-4 py-3 bg-emerald-500/5 rounded-r-xl">
+            "Finding budget-friendly routes used to require checking multiple tabs. Now, optimized rates are calculated instantly in one place."
+        </blockquote>
+
+        <!-- Back Button CTA -->
+        <div class="pt-6 border-t border-gray-800 text-center sm:text-left">
+            <a href="{% url 'home_view' %}" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold shadow-lg shadow-blue-600/30 transition-all">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-950 text-gray-100 py-16 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Hero Section Banner with Background Video -->
+    <div class="relative overflow-hidden rounded-3xl py-20 px-6 md:px-12 bg-gray-950 shadow-2xl max-w-6xl mx-auto">
+        <!-- Background Video with Dark Overlay for Contrast -->
+        <video autoplay muted loop playsinline class="absolute inset-0 w-full h-full object-cover z-0 opacity-40">
+            <source src="{% static 'videos/' %}" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        
+        <!-- Gradient Overlay so text is super readable -->
+        <div class="absolute inset-0 bg-gradient-to-r from-gray-950/95 via-gray-950/80 to-gray-950/95 z-0"></div>
+
+        <!-- Content Container (z-10 brings it on top of the video) -->
+        <div class="relative z-10 max-w-4xl mx-auto text-center space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-300 text-xs font-bold uppercase tracking-widest backdrop-blur-md shadow-lg">
+                <i data-lucide="shield-check" class="w-4 h-4"></i> Core Value
+            </div>
+            
+            <h1 class="text-4xl md:text-3xl font-extrabold tracking-tight text-white leading-tight drop-shadow-md">
+                Trust & Transparency in Every Journey
+            </h1>
+            
+            <p class="text-lg text-gray-300 max-w-2xl mx-auto drop-shadow">
+                We believe travel planning should be honest, upfront, and secure. No hidden fees, no last-minute surprises—just crystal-clear pricing and reliable service.
+            </p>
+        </div>
+    </div>
+
+    <!-- Feature Grid Highlights -->
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 mt-16">
+        <!-- Card 1 -->
+        <div class="p-8 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-xl space-y-4 hover:border-blue-500/40 transition-all group">
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <i data-lucide="receipt" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Zero Hidden Fees</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">
+                The price you see on the search results screen is the exact final price you pay at checkout. All taxes and handling fees are completely transparent.
+            </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="p-8 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-xl space-y-4 hover:border-blue-500/40 transition-all group">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Secure Encrypted Payments</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">
+                Powered by industry-leading gateways like Razorpay, ensuring your financial and personal data remains fully encrypted and compliant with safety protocols.
+            </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="p-8 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-xl space-y-4 hover:border-blue-500/40 transition-all group">
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                <i data-lucide="headphones" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">24/7 Reliability Support</h3>
+            <p class="text-sm text-gray-400 leading-relaxed">
+                Transit delays or scheduling changes happen. Our automated SMS dispatch and round-the-clock support keep you informed every step of the way.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Initialize Lucide icons if used in your base layout -->
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}
+
+
+
+

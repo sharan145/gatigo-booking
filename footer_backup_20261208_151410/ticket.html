@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Ticket {{ ref }} - GatiGo</title>
+    <style>
+        @page { size: A4; margin: 0; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #e5e7eb; color: #0f172a; }
+
+        /* ---------- Toolbar (screen only) ---------- */
+        .toolbar { position: sticky; top: 0; z-index: 10; background: #0f172a; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+        .toolbar a, .toolbar button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 9px 18px; font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; }
+        .toolbar a:hover, .toolbar button:hover { background: #1d4ed8; }
+        .toolbar a.whatsapp-btn { background: #059669; }
+        .toolbar a.whatsapp-btn:hover { background: #047857; }
+        .toolbar a.ghost { background: #334155; }
+        .toolbar a.ghost:hover { background: #475569; }
+        .toolbar span { font-size: 13px; color: #94a3b8; }
+        .toolbar .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+        /* ---------- The A4 sheet ---------- */
+        .sheet { width: 210mm; min-height: 297mm; margin: 18px auto; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,.25); position: relative; overflow: hidden; display: flex; flex-direction: column; }
+
+        .band { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 14mm 14mm 10mm; }
+        .band-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .logo { font-size: 30px; font-weight: 900; letter-spacing: .5px; }
+        .logo b { color: #38bdf8; }
+        .tag { font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: #93c5fd; margin-top: 4px; font-weight: 700; }
+        .ref-box { text-align: right; }
+        .ref-box small { display: block; font-size: 9px; letter-spacing: .25em; color: #93c5fd; text-transform: uppercase; font-weight: 700; }
+        .ref-box strong { font-size: 24px; letter-spacing: .08em; }
+        .status { display: inline-block; margin-top: 6px; background: rgba(16,185,129,.2); border: 1px solid rgba(52,211,153,.5); color: #6ee7b7; font-size: 10px; font-weight: 800; padding: 3px 10px; border-radius: 999px; letter-spacing: .1em; text-transform: uppercase; }
+
+        .route { display: flex; align-items: center; justify-content: space-between; margin-top: 10mm; gap: 10mm; }
+        .city { flex: 0 0 auto; }
+        .city small { display: block; font-size: 9px; letter-spacing: .25em; color: #93c5fd; text-transform: uppercase; font-weight: 700; margin-bottom: 3px; }
+        .city strong { font-size: 30px; font-weight: 900; line-height: 1.1; }
+        .line { flex: 1; border-top: 2px dashed rgba(147,197,253,.6); position: relative; height: 0; }
+        .line span { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); font-size: 24px; background: #172a6b; padding: 0 8px; border-radius: 8px; }
+        .single-title { margin-top: 10mm; font-size: 30px; font-weight: 900; }
+
+        .body { padding: 10mm 14mm 0; flex: 1; }
+        .section-title { font-size: 10px; font-weight: 800; letter-spacing: .25em; text-transform: uppercase; color: #2563eb; margin-bottom: 4mm; padding-bottom: 2mm; border-bottom: 2px solid #dbeafe; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; margin-bottom: 8mm; }
+        .cell { padding: 5mm 6mm; border-bottom: 1px solid #e2e8f0; }
+        .cell:nth-child(odd) { border-right: 1px solid #e2e8f0; }
+        .cell.full { grid-column: 1 / -1; border-right: 0; }
+        .cell:nth-last-child(-n+2):nth-child(odd), .cell:last-child { border-bottom: 0; }
+        .cell small { display: block; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: #94a3b8; font-weight: 700; margin-bottom: 2px; }
+        .cell strong { font-size: 17px; font-weight: 800; color: #0f172a; word-break: break-word; }
+        .cell.hl strong { color: #1d4ed8; font-size: 20px; }
+
+        .seat-chip { display: inline-block; background: #dbeafe; color: #1e40af; border-radius: 8px; padding: 3px 12px; margin: 3px 6px 0 0; font-weight: 900; font-size: 18px; letter-spacing: .05em; }
+
+        .pay { display: flex; gap: 8mm; align-items: stretch; margin-bottom: 8mm; }
+        .fare { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 6mm; display: flex; flex-direction: column; justify-content: center; }
+        .fare small { font-size: 9px; letter-spacing: .25em; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+        .fare strong { font-size: 34px; font-weight: 900; color: #0f172a; margin: 2px 0; }
+        .fare em { font-size: 11px; color: #059669; font-style: normal; font-weight: 700; }
+        .qr { width: 52mm; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4mm; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .qr small { font-size: 8px; letter-spacing: .15em; color: #94a3b8; text-transform: uppercase; font-weight: 700; margin-top: 2mm; }
+        #qr img, #qr canvas { max-width: 100%; height: auto; }
+
+        .notes { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 5mm 6mm; margin-bottom: 8mm; }
+        .notes h4 { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: #92400e; margin-bottom: 2mm; }
+        .notes li { font-size: 11.5px; color: #78350f; margin: 1.5mm 0 1.5mm 4mm; line-height: 1.45; }
+
+        .foot { background: #0f172a; color: #cbd5e1; padding: 6mm 14mm; display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+        .foot b { color: #fff; }
+        .foot .thanks { font-size: 14px; font-weight: 800; color: #38bdf8; }
+
+        .watermark { position: absolute; top: 52%; left: 50%; transform: translate(-50%,-50%) rotate(-28deg); font-size: 120px; font-weight: 900; color: rgba(37,99,235,.045); letter-spacing: 10px; pointer-events: none; white-space: nowrap; }
+
+        /* ---------- Post-Booking Rating Popup ---------- */
+        .rating-backdrop { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px); padding: 16px; }
+        .rating-backdrop.is-open { display: flex; }
+        .rating-modal { width: 100%; max-width: 430px; background: #0f172a; color: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 18px; padding: 24px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45); }
+        .rating-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+        .rating-head h3 { font-size: 18px; font-weight: 800; }
+        .rating-close { background: transparent; border: 0; color: #94a3b8; font-size: 24px; line-height: 1; cursor: pointer; }
+        .rating-close:hover { color: #fff; }
+        .rating-sub { font-size: 13px; color: #cbd5e1; margin-bottom: 16px; }
+        .stars-row { display: flex; gap: 8px; margin-bottom: 16px; }
+        .star-btn { background: transparent; border: 0; font-size: 32px; line-height: 1; cursor: pointer; color: #475569; transition: transform 0.12s ease, color 0.12s ease; }
+        .star-btn:hover { transform: scale(1.08); }
+        .star-btn.is-active { color: #fbbf24; }
+        .rating-textarea { width: 100%; min-height: 82px; resize: vertical; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.25); background: #1e293b; color: #f8fafc; padding: 10px 12px; font-size: 13px; font-family: inherit; margin-bottom: 12px; }
+        .rating-textarea::placeholder { color: #94a3b8; }
+        .rating-textarea:focus { outline: none; border-color: #38bdf8; }
+        .rating-msg { font-size: 12px; margin-bottom: 12px; display: none; }
+        .rating-msg.is-visible { display: block; }
+        .rating-msg.ok { color: #34d399; }
+        .rating-msg.err { color: #fb7185; }
+        .rating-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn-skip { background: #1e293b; color: #e2e8f0; border: 0; border-radius: 10px; padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .btn-skip:hover { background: #334155; }
+        .btn-submit-rating { background: #f59e0b; color: #0f172a; border: 0; border-radius: 10px; padding: 9px 18px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .btn-submit-rating:hover { background: #fbbf24; }
+        .btn-submit-rating:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* ---------- Print ---------- */
+        @media print {
+            body { background: #fff; }
+            .toolbar, .rating-backdrop { display: none !important; }
+            .sheet { margin: 0; box-shadow: none; width: 210mm; height: 297mm; min-height: 0; page-break-after: avoid; break-after: avoid; }
+        }
+
+        /* ---------- Small screens: shrink the A4 sheet to fit ---------- */
+        @media screen and (max-width: 820px) {
+            .sheet { zoom: .45; margin: 10px auto; }
+            .toolbar { padding: 10px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toolbar (hidden when printing) -->
+    <div class="toolbar">
+        <span>E-Ticket · Booking {{ ref }}</span>
+        <div class="actions">
+            <a href="{% url 'my_bookings_view' %}" class="ghost">← My Bookings</a>
+
+            {% if whatsapp_message %}
+            <a href="https://wa.me/?text={{ whatsapp_message|urlencode }}" target="_blank" rel="noopener" class="whatsapp-btn">
+                💬 Send to WhatsApp
+            </a>
+            {% endif %}
+
+            <button type="button" onclick="window.print()">🖨 Print / Save as PDF</button>
+        </div>
+    </div>
+
+    <!-- The ticket -->
+    <div class="sheet">
+        <div class="watermark">GATIGO</div>
+
+        <!-- Header band -->
+        <div class="band">
+            <div class="band-top">
+                <div>
+                    <div class="logo">Gati<b>Go</b></div>
+                    <div class="tag">E-Ticket · Booking Confirmation</div>
+                </div>
+                <div class="ref-box">
+                    <small>Booking ID</small>
+                    <strong>{{ ref }}</strong><br>
+                    <span class="status">Confirmed ✓</span>
+                </div>
+            </div>
+
+            {% if booking.source and booking.destination %}
+            <div class="route">
+                <div class="city"><small>From</small><strong>{{ booking.source }}</strong></div>
+                <div class="line"><span>{% if booking.service_type == 'flights' %}✈️{% elif booking.service_type == 'trains' %}🚆{% elif booking.service_type == 'buses' %}🚌{% elif booking.service_type == 'hotels' %}🏨{% else %}🚗{% endif %}</span></div>
+                <div class="city" style="text-align:right"><small>To</small><strong>{{ booking.destination }}</strong></div>
+            </div>
+            {% else %}
+            <div class="single-title">{{ booking.title }}</div>
+            {% endif %}
+        </div>
+
+        <div class="body">
+            <div class="section-title">Passenger &amp; Journey Details</div>
+            <div class="grid">
+                <div class="cell hl"><small>Passenger Name</small><strong>{{ passenger|default:booking.user.username|default:"Traveler" }}</strong></div>
+                <div class="cell hl"><small>{% if booking.service_type == 'hotels' %}Check-in{% else %}Departure Date{% endif %}</small><strong>{% firstof booking.date booking.departure "To be confirmed" %}</strong></div>
+
+                <div class="cell"><small>Service</small><strong>{{ booking.service_type|title }}</strong></div>
+                <div class="cell"><small>Trip</small><strong>{{ booking.title }}</strong></div>
+
+                {% if seats %}
+                <div class="cell full">
+                    <small>Seat Number{{ seats|length|pluralize }}</small>
+                    {% for s in seats %}<span class="seat-chip">{{ s }}</span>{% endfor %}
+                </div>
+                {% endif %}
+
+                {% for label, value in details %}
+                <div class="cell"><small>{{ label }}</small><strong>{{ value }}</strong></div>
+                {% endfor %}
+
+                {% if booking.user_email %}
+                <div class="cell"><small>Email</small><strong style="font-size:14px">{{ booking.user_email }}</strong></div>
+                {% endif %}
+                {% if booking.car_type %}
+                <div class="cell"><small>Vehicle</small><strong>{{ booking.car_type }}</strong></div>
+                {% endif %}
+            </div>
+
+            <div class="section-title">Payment</div>
+            <div class="pay">
+                <div class="fare">
+                    <small>Total Amount Paid</small>
+                    <strong>{{ booking.price }}</strong>
+                    <em>Payment received · Online discount included</em>
+                </div>
+                <div class="qr">
+                    <div id="qr"></div>
+                    <small>Scan to open ticket</small>
+                </div>
+            </div>
+
+            <div class="notes">
+                <h4>Important Information</h4>
+                <ul>
+                    <li>Carry a valid government photo ID that matches the passenger name on this ticket.</li>
+                    <li>Please arrive at the departure point at least 30 minutes early (2 hours for flights).</li>
+                    <li>This e-ticket must be shown, printed or on your phone, at the time of travel.</li>
+                    <li>For changes or cancellations, contact GatiGo support with your Booking ID.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="foot">
+            <div>
+                <div class="thanks">Safe travels!</div>
+                <div>Issued on {{ issued_on|date:"d M Y, h:i A" }}</div>
+            </div>
+            <div style="text-align:right">
+                <div><b>24/7 Support:</b> +91 7890890345</div>
+                <div>GatiGo@travel.com</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Experience Rating Modal -->
+    <div id="ratingPopupModal" class="rating-backdrop" role="dialog" aria-modal="true" aria-labelledby="ratingModalTitle">
+        <div class="rating-modal">
+            <div class="rating-head">
+                <h3 id="ratingModalTitle">Rate Your Booking Experience</h3>
+                <button type="button" class="rating-close" onclick="closeBookingRatingPopup()" aria-label="Close">&times;</button>
+            </div>
+            <p id="ratingDestinationLabel" class="rating-sub">How was your experience with GatiGo?</p>
+
+            <div id="starRatingGroup" class="stars-row" aria-label="Star rating from 1 to 5">
+                <button type="button" data-star="1" class="star-btn">&#9733;</button>
+                <button type="button" data-star="2" class="star-btn">&#9733;</button>
+                <button type="button" data-star="3" class="star-btn">&#9733;</button>
+                <button type="button" data-star="4" class="star-btn">&#9733;</button>
+                <button type="button" data-star="5" class="star-btn is-active">&#9733;</button>
+            </div>
+
+            <textarea id="ratingCommentInput" class="rating-textarea" placeholder="Share quick feedback about your booking experience (optional)..."></textarea>
+
+            <div id="ratingStatusMsg" class="rating-msg"></div>
+
+            <div class="rating-actions">
+                <button type="button" class="btn-skip" onclick="closeBookingRatingPopup()">Skip</button>
+                <button type="button" id="submitRatingBtn" class="btn-submit-rating" onclick="sendBookingRating()">Submit Rating</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        (function () {
+            var box = document.getElementById('qr');
+            var text = "{{ ticket_url|default:ref|escapejs }}";
+            try {
+                new QRCode(box, { text: text, width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M });
+            } catch (e) {
+                box.innerHTML = '<div style="font-size:11px;color:#64748b">Ref<br><b style="font-size:16px">{{ ref|escapejs }}</b></div>';
+            }
+        })();
+
+        let selectedBookingRating = 5;
+        let currentRatedDestination = "";
+        const bookingRefKey = "gatigo_rated_{{ ref|escapejs }}";
+
+        function getCookie(name) {
+            const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+            return match ? decodeURIComponent(match[2]) : "";
+        }
+
+        function paintStars(value) {
+            selectedBookingRating = value;
+            document.querySelectorAll("#starRatingGroup .star-btn").forEach((btn) => {
+                btn.classList.toggle("is-active", Number(btn.dataset.star) <= value);
+            });
+        }
+
+        document.querySelectorAll("#starRatingGroup .star-btn").forEach((btn) => {
+            btn.addEventListener("click", () => paintStars(Number(btn.dataset.star)));
+        });
+
+        function openBookingRatingPopup(destinationTitle) {
+            currentRatedDestination = (destinationTitle || "GatiGo Booking").trim();
+            paintStars(5);
+            document.getElementById("ratingCommentInput").value = "";
+            document.getElementById("ratingDestinationLabel").textContent =
+                `How was booking "${currentRatedDestination}"?`;
+            const statusEl = document.getElementById("ratingStatusMsg");
+            statusEl.textContent = "";
+            statusEl.className = "rating-msg";
+            document.getElementById("ratingPopupModal").classList.add("is-open");
+        }
+
+        function closeBookingRatingPopup() {
+            document.getElementById("ratingPopupModal").classList.remove("is-open");
+        }
+
+        async function sendBookingRating() {
+            const btn = document.getElementById("submitRatingBtn");
+            const statusEl = document.getElementById("ratingStatusMsg");
+            const comment = document.getElementById("ratingCommentInput").value.trim();
+
+            btn.disabled = true;
+            btn.textContent = "Saving...";
+
+            try {
+                const res = await fetch("/api/rate-booking/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken"),
+                    },
+                    body: JSON.stringify({
+                        destination_name: currentRatedDestination,
+                        rating: selectedBookingRating,
+                        comment: comment,
+                    }),
+                });
+                const data = await res.json();
+
+                statusEl.className = "rating-msg is-visible " + (res.ok && data.ok ? "ok" : "err");
+                if (res.ok && data.ok) {
+                    try { localStorage.setItem(bookingRefKey, "1"); } catch (e) {}
+                    statusEl.textContent = `Thanks! You rated ${selectedBookingRating}/5 stars.`;
+                    setTimeout(closeBookingRatingPopup, 1000);
+                } else {
+                    statusEl.textContent = data.error || "Could not save rating.";
+                }
+            } catch (err) {
+                statusEl.className = "rating-msg is-visible err";
+                statusEl.textContent = "Network error while saving rating.";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Submit Rating";
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            let alreadyRated = false;
+            try { alreadyRated = localStorage.getItem(bookingRefKey) === "1"; } catch (e) {}
+            if (!alreadyRated) {
+                setTimeout(function () {
+                    openBookingRatingPopup("{{ booking.title|escapejs }}");
+                }, 400);
+            }
+        });
+    </script>
+</body>
+</html>

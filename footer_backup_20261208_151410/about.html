@@ -1,0 +1,752 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% comment %}
+  Save as: bookings/templates/bookings/about.html
+  Only {% block content %} is rendered, so <html>, <head>, <body>, Tailwind and Alpine
+  must live in base.html (Alpine with `defer`). Lucide is loaded at the bottom.
+{% endcomment %}
+
+{% block content %}
+<div x-data="aboutPage()" @keydown.escape.window="modal.open = false"
+     class="bg-gray-50 text-gray-800 min-h-screen">
+
+  <!-- ================= HERO ================= -->
+  <section class="relative bg-cover bg-center text-white py-20 px-6 overflow-hidden bg-blue-950"
+           style="background-image: url('{% static 'images/aboutbanner.jpg' %}');">
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-950/90 via-indigo-950/80 to-blue-900/90"></div>
+    <div class="relative z-10 max-w-4xl mx-auto text-center space-y-6">
+      <span class="bg-blue-800/80 text-blue-200 text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full border border-blue-700">About GatiGo</span>
+      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">Redefining the Future of Travel &amp; Transit Booking</h1>
+      <p class="text-lg text-blue-100 max-w-2xl mx-auto">Seamless connections, real-time tracking and unbeatable prices for unforgettable journeys across India.</p>
+      <a href="{% url 'index_view' %}" class="inline-block bg-white text-blue-700 font-bold px-8 py-3 rounded-full hover:bg-blue-50 transition active:scale-95">Book a Trip</a>
+    </div>
+  </section>
+
+  <!-- ================= MISSION & VISION ================= -->
+  <section x-data="{ 
+    activeTab: 'mission',
+    modalOpen: false,
+    selectedFeature: null,
+    activeGalleryImg: '',
+    pillars: [
+        {
+            id: 'instant',
+            title: 'Instant Confirmation',
+            tag: 'Real-Time Sync',
+            short: 'Zero booking lag with direct IRCTC and travel API integration.',
+            desc: 'Our ultra-fast booking engine processes reservations in milliseconds. Get your verified PNR and downloadable A4 e-tickets generated instantly without hanging screens.',
+            stat: '< 1.8s',
+            statLabel: 'Booking Speed',
+            gradient: 'from-amber-500 to-orange-600',
+            glow: 'shadow-orange-500/20',
+            img: '{% static 'images/travel.jpg' %}',
+            gallery: ['{% static 'images/travel.jpg' %}', '/static/images/bengaluru.jpg']
+        },
+        {
+            id: 'transparent',
+            title: 'Zero Hidden Fees',
+            tag: '100% Honest Pricing',
+            short: 'What you see on the search bar is what you pay at checkout.',
+            desc: 'We guarantee transparent fare breakdowns. No surprise convenience charges or masked taxes added at the final payment step.',
+            stat: '₹0',
+            statLabel: 'Hidden Charges',
+            gradient: 'from-emerald-500 to-teal-600',
+            glow: 'shadow-emerald-500/20',
+            img: '/static/images/mumbai.jpg',
+            gallery: ['/static/images/mumbai.jpg', '/static/images/goa.jpg']
+        },
+        {
+            id: 'support',
+            title: 'WhatsApp Concierge',
+            tag: '24/7 Live Assistance',
+            short: 'Automatic WhatsApp alerts for ticket updates, PNR & platform changes.',
+            desc: 'Receive your PDF e-tickets, seat allocations, live train tracking status, and departure reminders directly on WhatsApp.',
+            stat: '24/7',
+            statLabel: 'Active Channel',
+            gradient: 'from-blue-600 to-indigo-600',
+            glow: 'shadow-blue-500/20',
+            img: '/static/images/hyderabad.jpg',
+            gallery: ['/static/images/hyderabad.jpg', '/static/images/goa.jpg']
+        }
+    ],
+    openModal(pillar) {
+        this.selectedFeature = pillar;
+        this.activeGalleryImg = pillar.img;
+        this.modalOpen = true;
+    }
+}" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative select-none">
+
+  <!-- Floating Background Mesh Gradients -->
+  <div class="absolute top-1/4 -left-20 w-80 h-80 bg-blue-500/15 rounded-full blur-[100px] pointer-events-none"></div>
+  <div class="absolute bottom-10 -right-20 w-96 h-96 bg-purple-500/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+  <!-- Header Banner -->
+  <div class="text-center max-w-3xl mx-auto mb-16 relative">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/60 text-blue-700 text-xs font-black tracking-wider uppercase mb-4 shadow-sm">
+      <span class="relative flex h-2 w-2">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-600"></span>
+      </span>
+      The GatiGo Experience
+    </div>
+    <h2 class="text-4xl sm:text-6xl font-black text-gray-900 tracking-tight leading-[1.15]">
+      Travel India With <br class="hidden sm:inline">
+      <span class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">Speed &amp; Confidence</span>
+    </h2>
+    <p class="text-gray-600 text-sm sm:text-base mt-4 leading-relaxed font-medium max-w-2xl mx-auto">
+      From instant rail booking confirmations to clean e-ticket layouts and 24/7 automated alerts, GatiGo brings modern technology to your everyday journey.
+    </p>
+  </div>
+
+  <!-- Interactive Story Section -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-20">
+    
+    <!-- Left Story Board -->
+    <div class="lg:col-span-7 bg-white/90 backdrop-blur-2xl border border-gray-100 shadow-2xl shadow-blue-900/10 rounded-3xl p-8 sm:p-10 relative overflow-hidden">
+      
+      <!-- Interactive Toggle -->
+      <div class="inline-flex p-1.5 bg-gray-100/80 rounded-2xl mb-8 border border-gray-200/50">
+        <button @click="activeTab = 'mission'" 
+                :class="activeTab === 'mission' ? 'bg-white text-gray-900 shadow-md font-extrabold' : 'text-gray-500 hover:text-gray-900 font-bold'" 
+                class="px-5 py-2.5 rounded-xl text-xs transition-all duration-300">
+          🚀 Our Mission
+        </button>
+        <button @click="activeTab = 'vision'" 
+                :class="activeTab === 'vision' ? 'bg-white text-gray-900 shadow-md font-extrabold' : 'text-gray-500 hover:text-gray-900 font-bold'" 
+                class="px-5 py-2.5 rounded-xl text-xs transition-all duration-300">
+          🌟 Our Vision
+        </button>
+      </div>
+
+      <!-- Tab Content 1 -->
+      <div x-show="activeTab === 'mission'" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-4">
+        <h3 class="text-2xl font-black text-gray-900 leading-snug">Building the smoothest ticket reservation engine in India.</h3>
+        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
+          GatiGo was crafted to eliminate booking frustration—slow server responses, broken PDF prints, and hidden fees. We provide direct route searches, real-time seat availability, and instant WhatsApp updates so you focus on travelling, not troubleshooting.
+        </p>
+      </div>
+
+      <!-- Tab Content 2 -->
+      <div x-show="activeTab === 'vision'" x-transition:enter="transition ease-out duration-300 transform" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-4" style="display: none;">
+        <h3 class="text-2xl font-black text-gray-900 leading-snug">Connecting millions of commuters across every city.</h3>
+        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium">
+          Our vision is to empower every traveller with an all-in-one mobility platform—integrating trains, buses, cabs, and hotels with clean UI, zero clutter, and instantaneous processing.
+        </p>
+      </div>
+
+      <!-- Live Counters -->
+      <div class="grid grid-cols-3 gap-4 pt-8 mt-8 border-t border-gray-100">
+        <div class="text-left">
+          <p class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">100%</p>
+          <p class="text-[11px] font-bold text-gray-500 mt-0.5 uppercase tracking-wider">Print Perfect</p>
+        </div>
+        <div class="text-left">
+          <p class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Instant</p>
+          <p class="text-[11px] font-bold text-gray-500 mt-0.5 uppercase tracking-wider">WhatsApp Alerts</p>
+        </div>
+        <div class="text-left">
+          <p class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">4.9 ★</p>
+          <p class="text-[11px] font-bold text-gray-500 mt-0.5 uppercase tracking-wider">User Experience</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Image Card with Hover Effects -->
+    <div class="lg:col-span-5 relative rounded-3xl overflow-hidden shadow-2xl group min-h-[360px] border border-gray-100">
+      <img src="{% static 'images/travel.jpg' %}" alt="GatiGo Travel" 
+           class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+      <div class="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/40 to-transparent"></div>
+      
+      <!-- Floating Badge -->
+      <div class="absolute top-4 left-4 bg-white/20 backdrop-blur-md px-3 py-1 rounded-xl text-white text-[10px] font-black uppercase tracking-wider border border-white/20">
+        Live Network
+      </div>
+
+      <div class="absolute bottom-6 left-6 right-6 text-white">
+        <h4 class="text-xl font-black">Seamless Rail &amp; Road Journeys</h4>
+        <p class="text-xs text-gray-300 mt-1 font-medium leading-relaxed">Book seats instantly with verified routes and dynamic e-ticket generation.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Interactive 3-Pillar Cards Grid -->
+  <div class="mb-16">
+    <div class="text-center mb-10">
+      <h3 class="text-xs font-black uppercase tracking-widest text-gray-400">Core Value Pillars</h3>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <template x-for="item in pillars" :key="item.id">
+        <div @click="openModal(item)" 
+             role="button" tabindex="0"
+             @keydown.enter="openModal(item)"
+             class="group relative bg-white rounded-3xl p-6 border border-gray-100 shadow-md hover:shadow-2xl transition-all duration-300 cursor-pointer active:scale-95 flex flex-col justify-between overflow-hidden"
+             :class="item.glow">
+          
+          <!-- Top Accent Bar -->
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r" :class="item.gradient"></div>
+
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-gray-100 text-gray-800 group-hover:bg-blue-600 group-hover:text-white transition" x-text="item.tag"></span>
+              <span class="text-xs font-black text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all">&rarr;</span>
+            </div>
+
+            <h4 class="text-xl font-black text-gray-900 group-hover:text-blue-600 transition-colors" x-text="item.title"></h4>
+            <p class="text-xs text-gray-500 mt-2 leading-relaxed font-medium" x-text="item.short"></p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
+            <span class="text-sm font-black bg-gradient-to-r bg-clip-text text-transparent" :class="item.gradient" x-text="item.stat"></span>
+            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider" x-text="item.statLabel"></span>
+          </div>
+
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Dynamic CTA Banner -->
+  <div class="relative rounded-3xl bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 p-8 sm:p-12 text-white overflow-hidden shadow-2xl shadow-indigo-900/30">
+    <div class="relative z-10 max-w-2xl mx-auto text-center space-y-4">
+      <h3 class="text-3xl font-black tracking-tight">Ready to book your trip?</h3>
+      <p class="text-xs sm:text-sm text-blue-100 font-medium leading-relaxed">
+        Experience lightning-fast booking, instant seat reservation, and dynamic print-ready e-tickets.
+      </p>
+      <div class="pt-2">
+        <a href="{% url 'home_view' %}" class="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-white text-blue-700 font-black text-xs shadow-xl hover:bg-blue-50 transition active:scale-95">
+          <span>Search Trains &amp; Book Now</span>
+          <span>&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature Modal Popup with Gallery Preview -->
+  <div x-show="modalOpen" 
+       x-transition.opacity 
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" 
+       style="display: none;">
+    
+    <div @click.away="modalOpen = false" 
+         class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-gray-100 flex flex-col max-h-[90vh]">
+      
+      <!-- Main Modal Image Display -->
+      <div class="relative h-52 w-full bg-gray-900 shrink-0">
+        <img :src="activeGalleryImg" class="w-full h-full object-cover transition duration-300">
+        <button @click="modalOpen = false" class="absolute top-4 right-4 bg-white/80 hover:bg-white text-gray-900 rounded-full w-8 h-8 flex items-center justify-center font-bold shadow transition">
+          ✕
+        </button>
+        <div class="absolute bottom-3 left-4">
+          <span class="text-[10px] font-black uppercase tracking-wider bg-black/60 text-white backdrop-blur-md px-2.5 py-1 rounded-lg" x-text="selectedFeature?.tag"></span>
+        </div>
+      </div>
+
+      <!-- Thumbnail Strip -->
+      <template x-if="selectedFeature?.gallery && selectedFeature.gallery.length > 0">
+        <div class="p-2.5 bg-gray-100 border-b border-gray-200 flex gap-2 overflow-x-auto shrink-0">
+          <template x-for="gImg in selectedFeature.gallery" :key="gImg">
+            <button @click="activeGalleryImg = gImg" 
+                    class="w-14 h-10 rounded-lg overflow-hidden border-2 transition shrink-0"
+                    :class="activeGalleryImg === gImg ? 'border-blue-600 scale-105 shadow' : 'border-transparent opacity-60 hover:opacity-100'">
+              <img :src="gImg" class="w-full h-full object-cover">
+            </button>
+          </template>
+        </div>
+      </template>
+
+      <!-- Modal Info -->
+      <div class="p-6 overflow-y-auto space-y-4">
+        <h3 class="text-2xl font-black text-gray-900" x-text="selectedFeature?.title"></h3>
+        <p class="text-xs sm:text-sm text-gray-600 leading-relaxed font-medium" x-text="selectedFeature?.desc"></p>
+        
+        <div class="bg-blue-50/70 rounded-2xl p-4 border border-blue-100 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] text-blue-600 font-extrabold uppercase tracking-wider" x-text="selectedFeature?.statLabel"></p>
+            <p class="text-xl font-black text-blue-900 mt-0.5" x-text="selectedFeature?.stat"></p>
+          </div>
+          <a href="{% url 'home_view' %}" class="px-5 py-2.5 bg-blue-600 text-white text-xs font-extrabold rounded-xl hover:bg-blue-700 transition">
+            Book Journey
+          </a>
+        </div>
+      </div>
+
+      <div class="p-4 bg-gray-50 border-t border-gray-100 flex justify-end">
+        <button @click="modalOpen = false" class="px-5 py-2 text-xs font-bold text-gray-600 hover:text-gray-900 transition">
+          Close
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+  <!-- ================= STATS ================= -->
+  <section class="bg-blue-600 text-white py-12">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+      <template x-for="s in stats" :key="s.label">
+        <div @click="show(s.label, s.desc)" @keydown.enter="show(s.label, s.desc)" role="button" tabindex="0"
+             class="p-6 rounded-2xl bg-blue-700/40 border border-blue-500/30 hover:bg-blue-700/70 hover:border-blue-300 transition hover:-translate-y-1.5 active:scale-95 cursor-pointer group shadow-sm hover:shadow-lg">
+          <p class="text-4xl font-black group-hover:scale-105 transition-transform" x-text="s.value"></p>
+          <p class="text-sm text-blue-100 mt-1" x-text="s.label"></p>
+        </div>
+      </template>
+    </div>
+  </section>
+
+  <!-- ================= CORE VALUES ================= -->
+  <section x-data="{ 
+    modalOpen: false,
+    selectedItem: null,
+    activeImage: '',
+    values: [
+        {
+            title: 'Trust & Transparency',
+            desc: 'No hidden fees or unexpected charges. The price you see is exactly the price you pay, with a clear breakdown before every payment.',
+            icon: 'shield-check',
+            img: '/static/images/trust.jpg',
+            gallery: [
+                '/static/images/trust-1.jpg',
+            ],
+            highlights: ['Zero hidden charges', 'Detailed fare breakdown', 'Secure transactions']
+        },
+        {
+            title: 'Lightning Fast',
+            desc: 'Optimized routing and quick query responses so you spend less time waiting. Experience instant booking confirmations and rapid page loads.',
+            icon: 'zap',
+            img: '/static/images/lightning.jpg',
+            gallery: [
+                '/static/images/lightning-1.jpg',
+                '/static/images/lightning-2.jpg'
+            ],
+            highlights: ['Instant e-tickets', 'Real-time updates', 'High-speed servers']
+        },
+        {
+            title: 'Customer First',
+            desc: 'Dedicated support and user-centric features designed to make your journey effortless. We are here to help you 24/7 with any travel needs.',
+            icon: 'heart-handshake',
+            img: '/static/images/customer.jpg',
+            gallery: [
+                '/static/images/customer-1.png',
+                '/static/images/customer-2.jpg'
+            ],
+            highlights: ['24/7 support hotline', 'WhatsApp assistance', 'Easy modifications']
+        }
+    ],
+    openValue(item) {
+        this.selectedItem = item;
+        this.activeImage = item.img;
+        this.modalOpen = true;
+    }
+}" class="max-w-7xl mx-auto px-6 py-20 text-center">
+    
+    <h2 class="text-2xl font-extrabold text-gray-900 tracking-wide mb-12">OUR CORE VALUES</h2>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <template x-for="item in values" :key="item.title">
+            <div @click="openValue(item)" 
+                 role="button" tabindex="0" 
+                 @keydown.enter="openValue(item)"
+                 class="bg-white rounded-2xl overflow-hidden shadow border border-gray-100 transition hover:-translate-y-1.5 hover:shadow-xl hover:border-blue-200 active:scale-95 cursor-pointer group flex flex-col">
+                
+                <!-- Card Header Image -->
+                <div class="relative h-40 w-full overflow-hidden bg-gray-100">
+                    <img :src="item.img" :alt="item.title" @error="$el.style.display='none'" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-3 left-4 text-white flex items-center gap-2">
+                        <div class="w-8 h-8 bg-white/20 backdrop-blur-md rounded-lg flex items-center justify-center">
+                            <i :data-lucide="item.icon" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="p-6 text-left flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition" x-text="item.title"></h3>
+                        <p class="text-sm text-gray-500 mt-2 line-clamp-2" x-text="item.desc"></p>
+                    </div>
+                    <span class="text-xs font-bold text-blue-600 mt-4 inline-flex items-center gap-1">
+                        Learn more &rarr;
+                    </span>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <!-- Core Value Modal Popup with Gallery -->
+    <div x-show="modalOpen" 
+         x-transition.opacity 
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" 
+         style="display: none;">
+      
+      <div @click.away="modalOpen = false" 
+           class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl transition-all border border-gray-100 text-left max-h-[90vh] flex flex-col">
+        
+        <!-- Main Featured Image Preview -->
+        <div class="relative h-64 w-full bg-gray-900 shrink-0">
+            <img :src="activeImage" :alt="selectedItem?.title" class="w-full h-full object-cover transition duration-300">
+            <button @click="modalOpen = false" class="absolute top-3 right-3 bg-white/80 hover:bg-white text-gray-800 rounded-full w-8 h-8 flex items-center justify-center font-bold shadow transition">
+                ✕
+            </button>
+        </div>
+
+        <!-- Thumbnails Gallery Strip -->
+        <template x-if="selectedItem?.gallery && selectedItem.gallery.length > 0">
+            <div class="p-3 bg-gray-50 border-b border-gray-100 flex gap-2 overflow-x-auto shrink-0">
+                <template x-for="imgUrl in [selectedItem.img, ...selectedItem.gallery]" :key="imgUrl">
+                    <button @click="activeImage = imgUrl" 
+                            class="w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition"
+                            :class="activeImage === imgUrl ? 'border-blue-600 scale-105 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'">
+                        <img :src="imgUrl" class="w-full h-full object-cover" @error="$el.parentElement.style.display='none'">
+                    </button>
+                </template>
+            </div>
+        </template>
+
+        <!-- Modal Info & Highlights -->
+        <div class="p-6 overflow-y-auto">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center shrink-0">
+                    <i :data-lucide="selectedItem?.icon" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900" x-text="selectedItem?.title"></h3>
+            </div>
+            
+            <p class="text-sm text-gray-600 mt-2 leading-relaxed" x-text="selectedItem?.desc"></p>
+
+            <template x-if="selectedItem?.highlights">
+                <div class="mt-4">
+                    <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Key Benefits</h4>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        <template x-for="item in selectedItem.highlights" :key="item">
+                            <span class="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg font-medium" x-text="item"></span>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-gray-100">
+                <button @click="modalOpen = false" class="px-5 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                    Got it
+                </button>
+            </div>
+        </div>
+
+      </div>
+    </div>
+</section>
+
+  <!-- ================= POPULAR INDIAN DESTINATIONS ================= -->
+ <section x-data="{ 
+    selectedDestination: null,
+    showDestModal: false,
+    activeImage: '',
+    destinations: [
+        {
+            city: 'Bengaluru',
+            desc: 'The Silicon Valley of India, known for gardens and nightlife.',
+            img: '/static/images/bengaluru.jpg',
+            gallery: [
+                '/static/images/bengaluru-3.jpg',
+                '/static/images/bengaluru-2.jpg',
+                '/static/images/bengaluru-1.jpg'
+            ],
+            highlights: ['Lalbagh', 'iskcon temple', 'Vidhan Sabha']
+        },
+        {
+            city: 'Hyderabad',
+            desc: 'The City of Pearls, famous for its heritage and biryani.',
+            img: '/static/images/hyderabad.jpg',
+            gallery: [
+                '/static/images/hyderabad-1.jpg',
+                '/static/images/hyderabad-2.jpg',
+                '/static/images/hyderabad-3.jpg'
+            ],
+            highlights: ['Charminar', 'Golconda Fort', 'Hussain Sagar']
+        },
+        {
+            city: 'Mumbai',
+            desc: 'The City of Dreams, financial hub and coastal beauty.',
+            img: '/static/images/mumbai.jpg',
+            gallery: [
+                '/static/images/mumbai-1.jpg',
+                '/static/images/mumbai-2.jpg',
+                '/static/images/mumbai-3.jpg'
+            ],
+            highlights: ['Gateway of India', 'Marine Drive', 'Elephanta Caves']
+        },
+        {
+            city: 'Goa',
+            desc: 'Sun-kissed beaches, Portuguese heritage, and vibrant beach parties.',
+            img: '/static/images/goa.jpg',
+            gallery: [
+                '/static/images/goa-1.jpg',
+                '/static/images/goa-2.jpg',
+                '/static/images/goa-3.jpg'
+            ],
+            highlights: ['Calangute Beach', 'Aguada Fort', 'Dudhsagar Falls']
+        }
+    ],
+    openDestination(dest) {
+        this.selectedDestination = dest;
+        this.activeImage = dest.img;
+        this.showDestModal = true;
+    }
+}" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+  
+  <div class="mb-6">
+    <h2 class="text-2xl font-black text-gray-900">Popular Indian Destinations</h2>
+    <p class="text-xs text-gray-500">Explore breathtaking cities and cultural hotspots across the nation.</p>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+    <template x-for="dest in destinations" :key="dest.city">
+      <div @click="openDestination(dest)" @keydown.enter="openDestination(dest)" role="button" tabindex="0"
+           class="group relative rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition duration-300 cursor-pointer h-44 flex flex-col justify-end p-4 active:scale-95">
+        <img :src="dest.img" :alt="dest.city" loading="lazy" @error="$el.style.display='none'"
+             class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+        <div class="relative z-10 text-white">
+          <span class="text-[10px] font-extrabold bg-white/20 backdrop-blur-sm px-2 py-0.5 rounded-full uppercase tracking-wider mb-1 inline-block">Explore</span>
+          <h3 class="text-lg font-black tracking-tight group-hover:text-amber-300 transition" x-text="dest.city"></h3>
+          <p class="text-[11px] text-gray-200 truncate" x-text="dest.desc"></p>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Destination Details Modal Popup with Gallery -->
+  <div x-show="showDestModal" 
+       x-transition.opacity 
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" 
+       style="display: none;">
+    
+    <div @click.away="showDestModal = false" 
+         class="bg-white rounded-2xl max-w-xl w-full overflow-hidden shadow-2xl transition-all border border-gray-100 max-h-[90vh] flex flex-col">
+      
+      <!-- Main Featured Image Preview -->
+      <div class="relative h-64 w-full bg-gray-900 shrink-0">
+        <img :src="activeImage" :alt="selectedDestination?.city" class="w-full h-full object-cover transition duration-300">
+        <button @click="showDestModal = false" class="absolute top-3 right-3 bg-white/80 hover:bg-white text-gray-800 rounded-full w-8 h-8 flex items-center justify-center font-bold shadow transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Thumbnails Gallery Strip -->
+      <template x-if="selectedDestination?.gallery && selectedDestination.gallery.length > 0">
+        <div class="p-3 bg-gray-50 border-b border-gray-100 flex gap-2 overflow-x-auto shrink-0">
+          <template x-for="imgUrl in [selectedDestination.img, ...selectedDestination.gallery]" :key="imgUrl">
+            <button @click="activeImage = imgUrl" 
+                    class="w-16 h-12 rounded-lg overflow-hidden shrink-0 border-2 transition"
+                    :class="activeImage === imgUrl ? 'border-blue-600 scale-105 shadow-md' : 'border-transparent opacity-70 hover:opacity-100'">
+              <img :src="imgUrl" class="w-full h-full object-cover">
+            </button>
+          </template>
+        </div>
+      </template>
+
+      <!-- Destination Info & Actions -->
+      <div class="p-6 overflow-y-auto">
+        <span class="text-[10px] font-extrabold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full uppercase tracking-wider">Destination</span>
+        <h3 class="text-xl font-black text-gray-900 mt-1" x-text="selectedDestination?.city"></h3>
+        <p class="text-sm text-gray-600 mt-2 leading-relaxed" x-text="selectedDestination?.desc"></p>
+
+        <!-- Highlights -->
+        <template x-if="selectedDestination?.highlights">
+          <div class="mt-4">
+            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Top Attractions</h4>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <template x-for="item in selectedDestination.highlights" :key="item">
+                <span class="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg font-medium" x-text="item"></span>
+              </template>
+            </div>
+          </div>
+        </template>
+
+        <!-- Footer Actions -->
+        <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-gray-100">
+          <button @click="showDestModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">
+            Close
+          </button>
+          <a :href="selectedDestination?.url || '/index/'" class="px-5 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition inline-flex items-center gap-2">
+            Book Trip &rarr;
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+  <!-- ================= OTHER SERVICES ================= -->
+<section x-data="{ 
+    selectedService: null,
+    showModal: false,
+    openService(svc) {
+        this.selectedService = svc;
+        this.showModal = true;
+    }
+}" class="max-w-7xl mx-auto px-6 pb-20">
+
+  <div class="mb-8 text-center">
+    <h2 class="text-2xl font-extrabold text-gray-900 tracking-wide">MORE THAN JUST BOOKINGS</h2>
+    <p class="text-sm text-gray-500 mt-2">Explore our other travel services designed to complete your journey.</p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <template x-for="svc in services" :key="svc.name">
+      <div @click="openService(svc)" @keydown.enter="openService(svc)" role="button" tabindex="0"
+           class="group flex bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-gray-100 hover:border-blue-200 transition duration-300 cursor-pointer active:scale-95">
+        <div class="relative w-28 sm:w-32 shrink-0" :class="svc.gradient">
+          <img :src="svc.img" :alt="svc.name" loading="lazy" @error="$el.style.display='none'"
+               class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-500">
+        </div>
+        <div class="p-5 flex flex-col justify-center min-w-0">
+          <h3 class="font-bold text-gray-900 group-hover:text-blue-600 transition" x-text="svc.name"></h3>
+          <p class="text-xs text-gray-500 mt-1 line-clamp-2" x-text="svc.desc"></p>
+          <span class="text-xs font-bold text-orange-500 mt-3 inline-flex items-center gap-1.5">
+            Plan my trip <span class="inline-block group-hover:translate-x-1 transition-transform">&rarr;</span>
+          </span>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Service details modal popup -->
+  <div x-show="showModal" 
+       x-transition.opacity 
+       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" 
+       style="display: none;">
+    
+    <div @click.away="showModal = false" 
+         class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl transition-all border border-gray-100">
+      
+      <!-- Service header image -->
+      <div class="relative h-48 w-full bg-gray-100">
+        <img :src="selectedService?.img" :alt="selectedService?.name" class="w-full h-full object-cover">
+        <button @click="showModal = false" class="absolute top-3 right-3 bg-white/80 hover:bg-white text-gray-800 rounded-full w-8 h-8 flex items-center justify-center font-bold shadow transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Service information -->
+      <div class="p-6">
+        <h3 class="text-xl font-bold text-gray-900" x-text="selectedService?.name"></h3>
+        <p class="text-sm text-gray-600 mt-2 leading-relaxed" x-text="selectedService?.desc"></p>
+
+        <!-- Dynamic feature list if provided -->
+        <template x-if="selectedService?.features">
+          <div class="mt-4">
+            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Highlights</h4>
+            <ul class="mt-2 space-y-1.5">
+              <template x-for="feat in selectedService.features" :key="feat">
+                <li class="text-xs text-gray-700 flex items-center gap-2">
+                  <span class="text-green-500 font-bold">✓</span> <span x-text="feat"></span>
+                </li>
+              </template>
+            </ul>
+          </div>
+        </template>
+
+        <!-- Action button -->
+        <div class="mt-6 flex justify-end gap-3">
+          <button @click="showModal = false" class="px-4 py-2 text-xs font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition">
+            Close
+          </button>
+          <a :href="selectedService?.url || '{% url 'index_view' %}'" class="px-5 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition inline-flex items-center gap-2">
+    Book &rarr;
+</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+  <!-- ================= INFO MODAL ================= -->
+  <div x-show="modal.open" style="display:none" x-transition.opacity @click.self="modal.open = false"
+       x-effect="document.body.classList.toggle('overflow-hidden', modal.open)"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+       role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <h3 id="modal-title" class="text-xl font-bold text-gray-900" x-text="modal.title"></h3>
+      <p class="text-sm text-gray-600" x-text="modal.desc"></p>
+      <div class="flex justify-end gap-3 pt-2">
+        <a x-show="modal.link" :href="modal.link" x-text="modal.linkText"
+           class="bg-orange-500 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-orange-600 transition"></a>
+        <button type="button" @click="modal.open = false"
+                class="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 transition">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@latest" defer></script>
+<script>
+function aboutPage() {
+  const IMG = '{% static "images/" %}';
+  const BOOK_URL = '{% url "index_view" %}';
+
+  return {
+    modal: { open: false, title: '', desc: '', link: '', linkText: '' },
+
+    show(title, desc, link = '', linkText = '') {
+      this.modal = { open: true, title, desc, link, linkText };
+    },
+
+    openDestination(d) {
+      this.show(d.city, d.desc, BOOK_URL + '?city=' + encodeURIComponent(d.city), 'Book a trip to ' + d.city);
+    },
+
+    openService(s) {
+      this.show(s.name, s.desc, BOOK_URL + '?service=' + encodeURIComponent(s.name), 'Plan my trip');
+    },
+
+    missions: [
+      { title: 'Instant Confirmation', short: 'Secure your bookings in under 60 seconds with automated validation.',
+        desc: 'Our automated validation confirms your booking within seconds, and your ticket reference is saved under My Trips.' },
+      { title: 'Trusted Partners', short: 'Partnered with leading airlines, railways, bus operators and hotels.',
+        desc: 'We work with established transport networks and hospitality providers across India so you can book with confidence.' }
+    ],
+
+    stats: [
+      { value: '150K+', label: 'Happy Travelers', desc: 'Over 150,000 travellers have booked their journeys with GatiGo.' },
+      { value: '28+', label: 'States Covered', desc: 'We connect cities across India by air, rail, road and hotel stays.' },
+      { value: '99.9%', label: 'Uptime Guarantee', desc: 'Our platform is built to stay available when you need to book.' },
+      { value: '24/7', label: 'Customer Support', desc: 'Reach our support team any time, day or night.' }
+    ],
+
+    destinations: [
+      { city: 'New Delhi', img: IMG + 'delhi.jpg', bg: 'bg-gradient-to-br from-orange-400 to-red-600', desc: "India's capital, rich in history, food and culture." },
+      { city: 'Bengaluru', img: IMG + 'bengaluru.jpg', bg: 'bg-gradient-to-br from-emerald-400 to-teal-700', desc: "The garden city and India's tech hub." },
+      { city: 'Mumbai', img: IMG + 'mumbai.jpg', bg: 'bg-gradient-to-br from-blue-400 to-indigo-700', desc: 'The city of dreams, from the Gateway to Marine Drive.' },
+      { city: 'Chennai', img: IMG + 'chennai.jpg', bg: 'bg-gradient-to-br from-yellow-400 to-orange-600', desc: 'Beaches, temples and South Indian culture.' },
+      { city: 'Hyderabad', img: IMG + 'hyderabad.jpg', bg: 'bg-gradient-to-br from-purple-400 to-pink-600', desc: 'Home of the Charminar, biryani and a tech scene.' },
+      { city: 'Goa', img: IMG + 'goa.jpg', bg: 'bg-gradient-to-br from-cyan-400 to-blue-600', desc: 'Sun, sand and beach life on the west coast.' },
+      { city: 'Jaipur', img: IMG + 'jaipur.jpg', bg: 'bg-gradient-to-br from-pink-400 to-rose-600', desc: 'The Pink City, famous for forts and palaces.' },
+      { city: 'Kochi', img: IMG + 'kochi.jpg', bg: 'bg-gradient-to-br from-lime-400 to-green-700', desc: 'Backwaters, spice markets and Kerala charm.' }
+    ],
+
+    services: [
+      { name: 'Adventure', img: IMG + 'services/adventure.jpg', gradient: 'bg-gradient-to-br from-emerald-500 to-teal-700', desc: 'Thrilling outdoor experiences and expertly curated adventure trips.' },
+      { name: 'Cruise', img: IMG + 'services/cruise.jpg', gradient: 'bg-gradient-to-br from-sky-500 to-blue-800', desc: 'Book a cruise holiday and discover a new way of arriving at your destination.' },
+      { name: 'Villas & Stays', img: IMG + 'services/stays.jpg', gradient: 'bg-gradient-to-br from-amber-500 to-orange-700', desc: 'Private villas, homestays and luxury stays for a home away from home.' },
+      { name: 'Luxury Trains', img: IMG + 'services/luxurytrain.jpg', gradient: 'bg-gradient-to-br from-purple-500 to-indigo-800', desc: "Travel in royal comfort aboard India's iconic luxury trains." },
+      { name: 'Activities', img: IMG + 'services/activities.jpg', gradient: 'bg-gradient-to-br from-rose-500 to-pink-700', desc: 'Heritage walks, sightseeing, shopping and fun things to do at your destination.' },
+      { name: 'Visa Assistance', img: IMG + 'services/visa.jpg', gradient: 'bg-gradient-to-br from-cyan-500 to-sky-700', desc: 'Hassle-free visa guidance and documentation support for international trips.' }
+    ]
+  };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.lucide) lucide.createIcons();
+});
+</script>
+{% endblock %}
