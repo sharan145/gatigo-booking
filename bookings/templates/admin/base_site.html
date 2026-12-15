@@ -4,8 +4,9 @@
 {% block branding %}
 <h1 id="site-name">
 <a href="{% url 'admin:index' %}">
-  <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" style="height: 32px; width: auto; vertical-align: middle; margin-right: 8px;">
+  <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover shrink-0">
   GatiGo
 </a>
 </h1>
 {% endblock %}
+

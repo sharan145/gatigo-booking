@@ -22,7 +22,7 @@
   <!-- PRELOADER -->
   <div x-show="isLoading" x-transition.opacity.duration.500ms
        class="fixed inset-0 z-[70] bg-white flex flex-col items-center justify-center space-y-3">
-    <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" class="w-14 h-14 rounded-full object-cover shadow-md animate-bounce">
+    <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover shrink-0">
     <h2 class="text-xl font-black">GatiGo</h2>
     <p class="text-xs text-gray-400">Loading your travel experience...</p>
   </div>
@@ -315,6 +315,42 @@
           <p x-text="'Ref ' + trip.ref + ' · ' + trip.total"></p>
         </div>
       </template>
+    fareBreakdown(baseAmount) {
+      const base = Math.max(0, Number(baseAmount) || 0);
+      const fee = Math.round(base * 0.05);
+      const gst = Math.round((base + fee) * 0.05);
+      return { base, fee, gst, total: base + fee + gst };
+    },
+    applyQuickRoute(r) {
+      if (this.cities.includes(r.from)) this.fromCity = r.from;
+      if (this.cities.includes(r.to)) this.toCity = r.to;
+      this.searchPerformed = true;
+      this.recordRecentSearch();
+    },
+    recordRecentSearch() {
+      if (!this.fromCity || !this.toCity) return;
+      const entry = {
+        key: this.activeTab + '|' + this.fromCity + '|' + this.toCity + '|' + (this.startDate || ''),
+        tab: this.activeTab,
+        from: this.fromCity,
+        to: this.toCity,
+        date: this.startDate || ''
+      };
+      const existing = JSON.parse(localStorage.getItem('gatigo_recent_v1') || '[]').filter(x => x.key !== entry.key);
+      this.recentSearches = [entry, ...existing].slice(0, 4);
+      try { localStorage.setItem('gatigo_recent_v1', JSON.stringify(this.recentSearches)); } catch (e) {}
+    },
+    applyRecentSearch(item) {
+      if (item.tab) this.activeTab = item.tab;
+      if (this.cities.includes(item.from)) this.fromCity = item.from;
+      if (this.cities.includes(item.to)) this.toCity = item.to;
+      if (item.date) this.startDate = item.date;
+      this.searchPerformed = true;
+    },
+    clearRecentSearches() {
+      this.recentSearches = [];
+      try { localStorage.removeItem('gatigo_recent_v1'); } catch (e) {}
+    },
       <button type="button" x-show="myTrips.length > 0" @click="clearTrips()" class="text-xs font-bold text-red-600">Clear history</button>
     </div>
   </div>
@@ -775,3 +811,7 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 {% endblock %}
+
+
+
+
