@@ -54,37 +54,6 @@
     </button>
   </div>
 
-  <!-- SPLIT MOBILE HERO -->
-  <section class="relative w-full h-[420px] sm:h-[460px] grid grid-cols-2 overflow-hidden bg-slate-900">
-    <div class="bg-[#2c3a3f] relative flex items-center justify-center overflow-hidden">
-      <div class="w-40 h-40 rounded-full border border-white/10 -ml-16 flex items-center justify-center overflow-hidden">
-        <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover">
-      </div>
-    </div>
-    <div class="relative h-full w-full overflow-hidden">
-      <img :src="banners[activeTab] ? banners[activeTab].img : fallbackImg"
-           :alt="banners[activeTab] ? banners[activeTab].title : 'GatiGo Travel'"
-           @error="$el.src = fallbackImg"
-           class="w-full h-full object-cover object-center">
-      <div class="absolute inset-0 bg-black/35"></div>
-    </div>
-    <div class="absolute inset-0 flex flex-col items-center justify-center px-4 text-center pointer-events-none">
-      <h1 class="text-white font-black uppercase tracking-tight text-2xl sm:text-4xl leading-tight drop-shadow-md max-w-xl"
-          x-text="banners[activeTab] ? banners[activeTab].title : 'Explore India With GatiGo'"></h1>
-      <p class="text-white/90 text-xs sm:text-sm mt-2 max-w-md drop-shadow"
-         x-text="banners[activeTab] ? banners[activeTab].desc : 'Flights, stays, trains, buses &amp; cabs.'"></p>
-      <div class="mt-5 flex items-center justify-center gap-3 pointer-events-auto">
-        <a href="#contact"
-           class="bg-white text-gray-900 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider px-4 py-2.5 shadow-md hover:bg-gray-100 whitespace-nowrap">
-          Contact Us +
-        </a>
-        <button type="button" @click="searchRoutes()"
-                class="bg-[#c85a17] text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-wider px-4 py-2.5 shadow-md hover:bg-[#b04d12] whitespace-nowrap">
-          Explore +
-        </button>
-      </div>
-    </div>
-  </section>
 
   <!-- SEARCH BAR -->
   <div class="max-w-5xl mx-auto my-6 px-4">
