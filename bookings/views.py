@@ -1326,3 +1326,16 @@ def assetlinks_json(request):
         safe=False,
         content_type="application/json",
     )
+
+
+def privacy_policy(request):
+    html = """<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>GatiGo Privacy Policy</title></head>
+<body>
+  <h1>GatiGo Privacy Policy</h1>
+  <p>GatiGo (https://gatigo-booking-2.onrender.com) uses booking details, email addresses, and phone numbers provided by users solely to process reservations and send booking confirmations or tickets.</p>
+  <p>We do not sell user personal data to third parties. For support or data requests, contact us through the GatiGo website.</p>
+</body>
+</html>"""
+    return HttpResponse(html, content_type="text/html; charset=utf-8")

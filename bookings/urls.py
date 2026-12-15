@@ -1,3 +1,4 @@
+from .views import privacy_policy
 from .views import assetlinks_json
 from .views import manifest_json
 from .views import api_contact_view
@@ -5,6 +6,7 @@ from django.urls import path
 from bookings import views
 
 urlpatterns = [
+    path('privacy-policy/', privacy_policy, name='privacy_policy'),
     path('.well-known/assetlinks.json', assetlinks_json, name='assetlinks_json'),
     path('manifest.json', manifest_json, name='manifest_json'),
     # ---------- Pages ----------
