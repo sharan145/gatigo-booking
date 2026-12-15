@@ -57,7 +57,9 @@
   <!-- SPLIT MOBILE HERO -->
   <section class="relative w-full h-[420px] sm:h-[460px] grid grid-cols-2 overflow-hidden bg-slate-900">
     <div class="bg-[#2c3a3f] relative flex items-center justify-center overflow-hidden">
-      <div class="w-40 h-40 rounded-full border border-white/10 -ml-16"></div>
+      <div class="w-40 h-40 rounded-full border border-white/10 -ml-16 flex items-center justify-center overflow-hidden">
+        <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover">
+      </div>
     </div>
     <div class="relative h-full w-full overflow-hidden">
       <img :src="banners[activeTab] ? banners[activeTab].img : fallbackImg"
@@ -811,6 +813,7 @@ document.addEventListener('alpine:init', () => {
 });
 </script>
 {% endblock %}
+
 
 
 
