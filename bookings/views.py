@@ -1283,3 +1283,29 @@ def delete_contact_message(request, pk):
     msg = get_object_or_404(ContactMessage, pk=pk)
     msg.delete()
     return redirect('custom_admin_dashboard')
+
+def manifest_json(request):
+    return JsonResponse(
+        {
+            "name": "GatiGo",
+            "short_name": "GatiGo",
+            "start_url": "/",
+            "scope": "/",
+            "display": "standalone",
+            "background_color": "#0f172a",
+            "theme_color": "#0f172a",
+            "icons": [
+                {
+                    "src": "/static/images/gatigo-logo.jpg",
+                    "sizes": "192x192",
+                    "type": "image/jpeg",
+                },
+                {
+                    "src": "/static/images/gatigo-logo.jpg",
+                    "sizes": "512x512",
+                    "type": "image/jpeg",
+                },
+            ],
+        },
+        content_type="application/manifest+json",
+    )
