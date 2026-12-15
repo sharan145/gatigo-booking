@@ -491,4 +491,89 @@ function homePage() {
   };
 }
 </script>
-{% endblock %}
+{% endblock %}<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('gatigoBookingSearch', (config = {}) => ({
+      origin: config.origin || 'Bengaluru',
+      destination: config.destination || '',
+      travelDate: config.travelDate || '',
+      passengers: config.passengers || 1,
+      baseFarePerSeat: config.baseFarePerSeat || 850,
+      feeRate: 0.05,
+      gstRate: 0.05,
+      quickRoutes: [
+        { label: 'Bengaluru \u2192 Mysuru', origin: 'Bengaluru', destination: 'Mysuru' },
+        { label: 'Bengaluru \u2192 Chennai', origin: 'Bengaluru', destination: 'Chennai' },
+        { label: 'Bengaluru \u2192 Goa', origin: 'Bengaluru', destination: 'Goa' },
+        { label: 'Bengaluru \u2192 Hyderabad', origin: 'Bengaluru', destination: 'Hyderabad' },
+        { label: 'Bengaluru \u2192 Coorg', origin: 'Bengaluru', destination: 'Coorg' }
+      ],
+      recentSearches: [],
+      storageKey: 'gatigo_recent_searches_v1',
+      init() {
+        this.loadRecentSearches();
+      },
+      get subtotalFare() {
+        const count = Math.max(1, Number(this.passengers) || 1);
+        return Math.round(count * (Number(this.baseFarePerSeat) || 0));
+      },
+      get convenienceFee() {
+        return Math.round(this.subtotalFare * this.feeRate);
+      },
+      get taxesAmount() {
+        return Math.round((this.subtotalFare + this.convenienceFee) * this.gstRate);
+      },
+      get totalFare() {
+        return this.subtotalFare + this.convenienceFee + this.taxesAmount;
+      },
+      formatINR(amount) {
+        return new Intl.NumberFormat('en-IN', {
+          style: 'currency',
+          currency: 'INR',
+          maximumFractionDigits: 0
+        }).format(amount || 0);
+      },
+      applyQuickRoute(route) {
+        this.origin = route.origin;
+        this.destination = route.destination;
+      },
+      loadRecentSearches() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          this.recentSearches = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          this.recentSearches = [];
+        }
+      },
+      saveCurrentSearch() {
+        if (!this.origin.trim() || !this.destination.trim()) return;
+        const entry = {
+          id: `${this.origin.trim().toLowerCase()}|${this.destination.trim().toLowerCase()}|${this.travelDate || ''}`,
+          origin: this.origin.trim(),
+          destination: this.destination.trim(),
+          travelDate: this.travelDate || '',
+          passengers: Math.max(1, Number(this.passengers) || 1)
+        };
+        this.recentSearches = [
+          entry,
+          ...this.recentSearches.filter((item) => item.id !== entry.id)
+        ].slice(0, 4);
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.recentSearches));
+        } catch (e) {}
+      },
+      applyRecentSearch(item) {
+        this.origin = item.origin;
+        this.destination = item.destination;
+        if (item.travelDate) this.travelDate = item.travelDate;
+        this.passengers = item.passengers || 1;
+      },
+      clearRecentSearches() {
+        this.recentSearches = [];
+        try {
+          localStorage.removeItem(this.storageKey);
+        } catch (e) {}
+      }
+    }));
+  });
+</script>
