@@ -1,9 +1,11 @@
+from .views import assetlinks_json
 from .views import manifest_json
 from .views import api_contact_view
 from django.urls import path
 from bookings import views
 
 urlpatterns = [
+    path('.well-known/assetlinks.json', assetlinks_json, name='assetlinks_json'),
     path('manifest.json', manifest_json, name='manifest_json'),
     # ---------- Pages ----------
     path('', views.home_view, name='home_view'),

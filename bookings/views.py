@@ -1309,3 +1309,20 @@ def manifest_json(request):
         },
         content_type="application/manifest+json",
     )
+
+
+def assetlinks_json(request):
+    return JsonResponse(
+        [
+            {
+                "relation": ["delegate_permission/common.handle_all_urls"],
+                "target": {
+                    "namespace": "android_app",
+                    "package_name": "YOUR_PACKAGE_ID",
+                    "sha256_cert_fingerprints": ["YOUR_SHA256_FINGERPRINT"],
+                },
+            }
+        ],
+        safe=False,
+        content_type="application/json",
+    )
