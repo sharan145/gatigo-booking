@@ -375,37 +375,69 @@ def get_taken_seats(title, travel_date):
         return []
     release_expired_holds()
     taken = set(
-        SeatLock.objects.filter(title=title, travel_date=travel_date)
-        .values_list('seat', flat=True)
+        SeatLock.objects.filter(
+            title=title,
+            travel_date=travel_date,
+            status__in=['held', 'confirmed'],
+        ).values_list('seat', flat=True)
     )
     taken |= seats_in_old_bookings(title, travel_date)
     return sorted(taken)
 
 
 def claim_seats(user, title, travel_date, seats, order_id='', status='held'):
-    """Reserves seats. Raises SeatConflict if anybody else already has one of them."""
-    release_expired_holds()
-    SeatLock.objects.filter(
-        user=user, title=title, travel_date=travel_date, status='held'
-    ).delete()
-
-    clash = set(seats) & seats_in_old_bookings(title, travel_date)
-    if clash:
-        raise SeatConflict(sorted(clash))
+    """Atomically reserves exact seats for a trip. Raises SeatConflict if already held/booked."""
+    clean = clean_seats(seats)
+    if not clean:
+        raise ValueError('No valid seats selected.')
 
     try:
         with transaction.atomic():
-            for s in seats:
+            cutoff = timezone.now() - timedelta(minutes=HOLD_MINUTES)
+            SeatLock.objects.filter(
+                title=title,
+                travel_date=travel_date,
+                status='held',
+                created_at__lt=cutoff,
+            ).delete()
+
+            SeatLock.objects.filter(
+                user=user,
+                title=title,
+                travel_date=travel_date,
+                status='held',
+            ).delete()
+
+            clash = set(clean) & seats_in_old_bookings(title, travel_date)
+            if clash:
+                raise SeatConflict(sorted(clash))
+
+            existing_locks = list(
+                SeatLock.objects.select_for_update().filter(
+                    title=title,
+                    travel_date=travel_date,
+                    seat__in=clean,
+                )
+            )
+            if existing_locks:
+                taken_seats = sorted({lock.seat for lock in existing_locks})
+                raise SeatConflict(taken_seats)
+
+            for s in clean:
                 SeatLock.objects.create(
-                    user=user, title=title, travel_date=travel_date,
-                    seat=s, order_id=order_id, status=status,
+                    user=user,
+                    title=title,
+                    travel_date=travel_date,
+                    seat=s,
+                    order_id=order_id,
+                    status=status,
                 )
     except IntegrityError:
         taken = set(
-            SeatLock.objects.filter(title=title, travel_date=travel_date)
+            SeatLock.objects.filter(title=title, travel_date=travel_date, seat__in=clean)
             .values_list('seat', flat=True)
         )
-        raise SeatConflict(sorted(set(seats) & taken) or seats)
+        raise SeatConflict(sorted(set(clean) & taken) or clean)
 
 
 def confirm_seats(user, data, order_id):
@@ -413,13 +445,16 @@ def confirm_seats(user, data, order_id):
     After a verified payment: turns this order's held seats into confirmed ones.
     If the hold expired meanwhile, tries to claim the seats again (SeatConflict if someone took them).
     """
-    held = SeatLock.objects.filter(user=user, order_id=order_id, status='held')
-    seats = sorted(held.values_list('seat', flat=True))
-    if seats:
-        held.update(status='confirmed')
-        return seats
+    with transaction.atomic():
+        held = SeatLock.objects.select_for_update().filter(
+            user=user, order_id=order_id, status='held'
+        )
+        seats = sorted(held.values_list('seat', flat=True))
+        if seats:
+            held.update(status='confirmed', created_at=timezone.now())
+            return seats
 
-    seats = data.get('seats') or []
+    seats = clean_seats(data.get('seats') or [])
     if not seats:
         raise ValueError('No seats were reserved for this payment.')
     claim_seats(user, data['title'], data['travel_date'], seats, order_id=order_id, status='confirmed')
