@@ -276,10 +276,12 @@ def send_booking_sms(to_phone, body):
 
 
 def send_booking_whatsapp(to_phone, body):
-    from_number = getattr(settings, 'TWILIO_WHATSAPP_NUMBER', '')
+    from_number = getattr(settings, 'TWILIO_WHATSAPP_NUMBER', '') or getattr(settings, 'TWILIO_PHONE_NUMBER', '')
     to_phone = normalize_phone(to_phone)
     if not from_number or not to_phone or TwilioClient is None:
         return
+    if not str(from_number).startswith("whatsapp:"):
+        from_number = f"whatsapp:{from_number}"
     try:
         _twilio().messages.create(body=body, from_=from_number, to=f"whatsapp:{to_phone}")
     except Exception:
@@ -656,11 +658,13 @@ def build_whatsapp_booking_message(request, booking):
 def notify_booking(request, booking, data=None):
     """SMS + WhatsApp + email. Never raises: a failed message must not undo a paid booking."""
     try:
-        if data and data.get('passenger_phone'):
-            save_user_phone(request, request.user, data['passenger_phone'])
-        phone = get_booking_phone(booking) or get_user_phone(request, data)
-        send_booking_sms(phone, build_booking_sms(request, booking))
-        send_booking_whatsapp(phone, build_whatsapp_booking_message(request, booking))
+        entered_phone = (data or {}).get('passenger_phone', '').strip()
+        if entered_phone:
+            save_user_phone(request, request.user, entered_phone)
+        phone = entered_phone or get_booking_phone(booking) or get_user_phone(request, data)
+        if phone:
+            send_booking_sms(phone, build_booking_sms(request, booking))
+            send_booking_whatsapp(phone, build_whatsapp_booking_message(request, booking))
         send_booking_email(request, booking)
 
         pdf_url = ticket_pdf_url(booking)
