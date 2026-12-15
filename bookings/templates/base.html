@@ -230,7 +230,10 @@
       <div class="ml-auto h-full w-64 bg-white p-6 shadow-2xl flex flex-col justify-between">
         <div class="space-y-4">
           <div class="flex items-center justify-between border-b pb-3">
-            <span class="font-black tracking-wide text-gray-900 uppercase text-sm">GatiGo</span>
+            <a href="{% url 'home_view' %}" onclick="toggleMobileDrawer(false)" class="inline-flex items-center gap-2">
+              <img src="{% static 'images/gatigo-logo.jpg' %}" alt="GatiGo" class="w-8 h-8 rounded-full object-cover shrink-0">
+              <span class="font-black tracking-wide text-gray-900 uppercase text-sm">GatiGo</span>
+            </a>
             <button type="button" onclick="toggleMobileDrawer(false)" aria-label="Close menu" class="text-gray-600 font-bold text-lg px-2 cursor-pointer">✕</button>
           </div>
           <nav class="flex flex-col space-y-3 text-sm font-bold text-gray-800">
@@ -261,4 +264,5 @@
 
 </body>
 </html>
+
 
