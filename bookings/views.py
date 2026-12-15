@@ -81,7 +81,7 @@ logger = logging.getLogger(__name__)
 client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
 
 SEAT_SERVICES = ('flights', 'trains', 'buses')   # services with numbered seats
-HOLD_MINUTES = 15                                # seats are held this long while the customer pays
+HOLD_HOURS = 12                                  # seats stay locked on a 12-hour cycle per travel date
 MAX_SEATS = 6                                    # same limit as the booking page
 LOGIN = 'login_view'                             # URL name used by login_required
 
@@ -365,7 +365,7 @@ def release_expired_holds():
     """Un-paid holds older than HOLD_MINUTES are freed."""
     SeatLock.objects.filter(
         status='held',
-        created_at__lt=timezone.now() - timedelta(minutes=HOLD_MINUTES),
+        created_at__lt=timezone.now() - timedelta(hours=HOLD_HOURS),
     ).delete()
 
 
@@ -393,7 +393,7 @@ def claim_seats(user, title, travel_date, seats, order_id='', status='held'):
 
     try:
         with transaction.atomic():
-            cutoff = timezone.now() - timedelta(minutes=HOLD_MINUTES)
+            cutoff = timezone.now() - timedelta(hours=HOLD_HOURS)
             SeatLock.objects.filter(
                 title=title,
                 travel_date=travel_date,

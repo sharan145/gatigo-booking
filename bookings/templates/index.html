@@ -256,16 +256,23 @@
 
           <!-- SEATS -->
           <div x-show="hasSeatMap" style="display:none">
-            <p class="text-xs font-bold mb-2">Select seats (max <span x-text="maxSeats"></span>)</p>
-            <div class="max-h-64 overflow-y-auto border rounded-2xl p-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <p class="text-xs font-bold">Select seats (max <span x-text="maxSeats"></span>)</p>
+              <div class="flex items-center gap-3 text-[11px] font-semibold text-gray-600">
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-blue-50 border border-blue-300 inline-block"></span>Available</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-green-500 inline-block"></span>Selected</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#ff5722] inline-block"></span>Booked</span>
+              </div>
+            </div>
+            <div class="max-h-64 overflow-y-auto border rounded-2xl p-2 space-y-1">
               <template x-for="row in seatRows" :key="row">
-                <div class="flex items-center justify-center gap-1 py-0.5">
+                <div class="flex items-center justify-center gap-1.5 py-0.5">
                   <template x-for="col in seatColsLeft" :key="col">
-                    <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :class="seatClass(row + col)" class="w-7 h-7 rounded border text-[10px] font-bold" x-text="col"></button>
+                    <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :title="seatLabel(row + col)" :class="seatClass(row + col)" class="w-9 h-7 rounded border text-[10px] font-bold tracking-tight transition" x-text="row + col"></button>
                   </template>
-                  <span class="w-8 text-center text-[10px] text-gray-400" x-text="row"></span>
+                  <span class="w-7 text-center text-[10px] font-semibold text-gray-400" x-text="'R' + row"></span>
                   <template x-for="col in seatColsRight" :key="col">
-                    <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :class="seatClass(row + col)" class="w-7 h-7 rounded border text-[10px] font-bold" x-text="col"></button>
+                    <button type="button" @click="toggleSeat(row + col)" :disabled="!isSeatSelectable(row + col)" :title="seatLabel(row + col)" :class="seatClass(row + col)" class="w-9 h-7 rounded border text-[10px] font-bold tracking-tight transition" x-text="row + col"></button>
                   </template>
                 </div>
               </template>
@@ -673,12 +680,22 @@ document.addEventListener('alpine:init', () => {
       this.bookedSeats = [...new Set([...this.bookedSeats, ...list])];
       this.selectedSeats = this.selectedSeats.filter(s => !list.includes(s));
     },
+    isBookedSeat(seat) {
+      return this.bookedSeats.includes(seat);
+    },
     isSeatSelectable(seat) {
       return ![...this.bookedSeats, ...this.blockedSeatsList, ...this.handicappedSeatsList].includes(seat);
     },
+    seatLabel(seat) {
+      if (this.isBookedSeat(seat)) return 'Seat ' + seat + ' (Booked)';
+      if (this.blockedSeatsList.includes(seat)) return 'Seat ' + seat + ' (Unavailable)';
+      if (this.handicappedSeatsList.includes(seat)) return 'Seat ' + seat + ' (Reserved)';
+      return 'Seat ' + seat + ' (Available)';
+    },
     seatClass(seat) {
-      if (!this.isSeatSelectable(seat)) return 'bg-gray-300 text-gray-600 cursor-not-allowed';
-      return this.selectedSeats.includes(seat) ? 'bg-green-500 text-white' : 'bg-blue-50 text-blue-700';
+      if (this.isBookedSeat(seat)) return 'bg-[#ff5722] border-[#e64a19] text-white cursor-not-allowed';
+      if (!this.isSeatSelectable(seat)) return 'bg-gray-200 border-gray-300 text-gray-500 cursor-not-allowed';
+      return this.selectedSeats.includes(seat) ? 'bg-green-500 border-green-600 text-white' : 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100';
     },
     toggleSeat(seat) {
       if (!this.isSeatSelectable(seat)) return;
