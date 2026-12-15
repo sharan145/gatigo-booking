@@ -1319,7 +1319,7 @@ def assetlinks_json(request):
                 "target": {
                     "namespace": "android_app",
                     "package_name": "YOUR_PACKAGE_ID",
-                    "sha256_cert_fingerprints": ["YOUR_SHA256_FINGERPRINT"],
+                    "sha256_cert_fingerprints": ["YOUR_SHA256_FINGERPRINT", "YOUR_REAL_PLAY_SIGNING_SHA256"],
                 },
             }
         ],
