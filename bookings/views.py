@@ -870,8 +870,7 @@ def booking_success_response(request, booking, is_first_booking):
         'whatsapp_url': whatsapp_link(wa_message, phone),
         'is_first_booking': is_first_booking,
         'message': '🎉 Congratulations on your first GatiGo booking! Enjoy your trip.' if is_first_booking else '',
-     **attach_ticket_messaging(payload, ref, payment_id) })
-
+    })
 
 # ---------------------------------------------------------------------------
 # Payment API (called by index.html)
