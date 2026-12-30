@@ -1,0 +1,207 @@
+{% extends "admin/change_list.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  #ggPopupBackdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #ggPopupBackdrop.open {
+    display: flex;
+  }
+  #ggPopupBox {
+    background: #ffffff;
+    color: #111827;
+    width: 100%;
+    max-width: 560px;
+    border-radius: 12px;
+    padding: 20px 22px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+  }
+  #ggPopupHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  #ggPopupClose {
+    background: none;
+    border: none;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    color: #4b5563;
+  }
+  .gg-badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .gg-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .gg-pill-good { background: #dcfce7; color: #166534; }
+  .gg-pill-bad { background: #fee2e2; color: #991b1b; }
+  .gg-pill-neutral { background: #f3f4f6; color: #374151; }
+  .gg-pill-warn { background: #fef3c7; color: #92400e; }
+  .gg-pill-ok { background: #e0f2fe; color: #075985; }
+  .gg-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .gg-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+  .gg-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 3px;
+  }
+  .gg-msg-box {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 11px 13px;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{{ block.super }}
+<div id="ggPopupBackdrop" role="dialog" aria-modal="true">
+  <div id="ggPopupBox">
+    <div id="ggPopupHeader">
+      <h3 style="margin:0;font-size:17px;">Message Details</h3>
+      <button type="button" id="ggPopupClose" aria-label="Close">&times;</button>
+    </div>
+    <div id="ggPopupContent"></div>
+  </div>
+</div>
+<script>
+  (function () {
+    const backdrop = document.getElementById("ggPopupBackdrop");
+    const content = document.getElementById("ggPopupContent");
+    const closeBtn = document.getElementById("ggPopupClose");
+    if (!backdrop || !content || !closeBtn) return;
+
+    function esc(v) {
+      return String(v || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function analyzeMessage(text, bookingRef) {
+      const lower = (text || "").toLowerCase();
+      const mistakeWords = [
+        "mistake", "error", "wrong", "failed", "fail", "issue", "problem",
+        "double charged", "charged twice", "refund", "cancel", "cancelled",
+        "seat not", "ticket not", "payment failed", "otp", "delay", "stuck", "bug"
+      ];
+      const goodWords = [
+        "nice", "good", "great", "awesome", "love", "helpful", "easy", "easily",
+        "smooth", "fast", "best", "thank", "thanks", "appreciate", "excellent", "super"
+      ];
+      const badWords = [
+        "bad", "worst", "terrible", "poor", "horrible", "slow", "waste", "fraud",
+        "scam", "angry", "disappointed", "useless", "pathetic", "hate"
+      ];
+
+      const hasMistake = Boolean(bookingRef) || mistakeWords.some((w) => lower.includes(w));
+      const goodScore = goodWords.reduce((acc, w) => acc + (lower.includes(w) ? 1 : 0), 0);
+      const badScore = badWords.reduce((acc, w) => acc + (lower.includes(w) ? 1 : 0), 0);
+
+      let commentType = "Neutral Comment";
+      let commentClass = "gg-pill-neutral";
+      if (goodScore > badScore) {
+        commentType = "Good Comment";
+        commentClass = "gg-pill-good";
+      } else if (badScore > goodScore) {
+        commentType = "Bad Comment";
+        commentClass = "gg-pill-bad";
+      }
+
+      const mistakeLabel = hasMistake
+        ? (bookingRef ? `Booking Issue / Ref: ${bookingRef}` : "Possible Booking Mistake / Issue Mentioned")
+        : "No Booking Mistake Mentioned";
+      const mistakeClass = hasMistake ? "gg-pill-warn" : "gg-pill-ok";
+
+      return { commentType, commentClass, mistakeLabel, mistakeClass };
+    }
+
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest(".gg-open-msg");
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const sender = btn.dataset.sender || "Not provided";
+      const email = btn.dataset.email || "Not provided";
+      const phone = btn.dataset.phone || "Not provided";
+      const subject = btn.dataset.subject || "";
+      const bookingRef = btn.dataset.booking || "";
+      const created = btn.dataset.created || "";
+      const msg = btn.dataset.msg || "";
+
+      const info = analyzeMessage(msg, bookingRef);
+
+      let html = `
+        <div class="gg-badge-row">
+          <span class="gg-pill ${info.commentClass}">${esc(info.commentType)}</span>
+          <span class="gg-pill ${info.mistakeClass}">${esc(info.mistakeLabel)}</span>
+        </div>
+        <div class="gg-meta-grid">
+          <div class="gg-box"><span class="gg-label">Who Messaged (Name)</span>${esc(sender)}</div>
+          <div class="gg-box"><span class="gg-label">Email</span>${esc(email)}</div>
+      `;
+
+      if (phone !== "Not provided") {
+        html += `<div class="gg-box"><span class="gg-label">Phone</span>${esc(phone)}</div>`;
+      }
+      if (created) {
+        html += `<div class="gg-box"><span class="gg-label">Date</span>${esc(created)}</div>`;
+      }
+      if (subject) {
+        html += `<div class="gg-box"><span class="gg-label">Subject</span>${esc(subject)}</div>`;
+      }
+
+      html += `</div><span class="gg-label">Message</span><div class="gg-msg-box">${esc(msg)}</div>`;
+
+      content.innerHTML = html;
+      backdrop.classList.add("open");
+    });
+
+    closeBtn.addEventListener("click", () => backdrop.classList.remove("open"));
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.classList.remove("open");
+    });
+  })();
+</script>
+{% endblock %}

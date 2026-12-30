@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% comment %}
+  Save as: bookings/templates/bookings/my_bookings.html
+  Needs URL names: index_view, download_ticket (booking.id), delete_booking (booking.id)
+  View must pass: bookings (queryset/list).
+{% endcomment %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-4 mb-10">
+        <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.25em] text-blue-600">GatiGo Account</span>
+            <h1 class="text-3xl sm:text-4xl font-black text-gray-900 mt-1">My Trips &amp; Bookings</h1>
+            <p class="text-sm text-gray-500 mt-1">Your confirmed journeys, tickets and passenger details in one place.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            {% if bookings %}
+            <div class="bg-white border rounded-xl px-4 py-2 text-center shadow-sm">
+                <span class="block text-xl font-black text-gray-900">{{ bookings|length }}</span>
+                <span class="block text-[10px] uppercase tracking-wider text-gray-400 font-bold">Bookings</span>
+            </div>
+            {% endif %}
+            <a href="{% url 'index_view' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-3 rounded-xl text-xs uppercase tracking-wider transition shadow-md">
+                + Book New Trip
+            </a>
+        </div>
+    </div>
+
+    <!-- Flash messages (e.g. "Booking cancelled") -->
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="px-4 py-3 rounded-xl text-sm font-medium border
+                    {% if message.tags == 'error' %}bg-red-50 border-red-100 text-red-700
+                    {% elif message.tags == 'success' %}bg-emerald-50 border-emerald-100 text-emerald-700
+                    {% else %}bg-blue-50 border-blue-100 text-blue-800{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if bookings %}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {% for booking in bookings %}
+            <div class="bg-white rounded-3xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-2xl transition duration-300">
+
+                <!-- Card header -->
+                <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-blue-900 text-white px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">
+                            {% if booking.service_type == 'flights' %}✈️
+                            {% elif booking.service_type == 'trains' %}🚆
+                            {% elif booking.service_type == 'buses' %}🚌
+                            {% elif booking.service_type == 'hotels' %}🏨
+                            {% else %}🚗{% endif %}
+                        </span>
+                        <div>
+                            <span class="block text-[10px] uppercase tracking-widest text-blue-300 font-bold">{{ booking.service_type }}</span>
+                            <span class="block text-sm font-extrabold tracking-wide">Ref: {% firstof booking.ref booking.id %}</span>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full">Confirmed ✓</span>
+                </div>
+
+                <!-- Card body -->
+                <div class="p-6">
+                    <h3 class="text-xl font-black text-gray-900">{{ booking.title }}</h3>
+
+                    {% if booking.source and booking.destination %}
+                    <div class="flex items-center gap-3 mt-3 mb-5">
+                        <span class="text-sm font-extrabold text-gray-800 bg-gray-100 rounded-lg px-3 py-1.5">{{ booking.source }}</span>
+                        <span class="flex-1 border-t-2 border-dashed border-gray-300 relative">
+                            <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-white px-1 text-gray-400 text-xs">➜</span>
+                        </span>
+                        <span class="text-sm font-extrabold text-gray-800 bg-gray-100 rounded-lg px-3 py-1.5">{{ booking.destination }}</span>
+                    </div>
+                    {% else %}
+                        {% if booking.car_type %}<p class="text-xs text-gray-500 font-medium mt-1 mb-5">{{ booking.car_type }}</p>{% else %}<div class="mb-5"></div>{% endif %}
+                    {% endif %}
+
+                    <!-- Key details -->
+                    <div class="grid grid-cols-2 gap-4 bg-gray-50 border border-gray-100 rounded-2xl p-4">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold block">Passenger</span>
+                            <span class="text-sm font-black text-gray-900 block mt-0.5">{% firstof booking.passenger_name booking.full_name request.user.username "Traveler" %}</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold block">{% if booking.service_type == 'hotels' %}Check-in{% else %}Departure Date{% endif %}</span>
+                            <span class="text-sm font-black text-gray-900 block mt-0.5">{% firstof booking.date booking.departure "To be confirmed" %}</span>
+                        </div>
+                        {% if booking.seats or booking.seat_number %}
+                        <div class="col-span-2">
+                            <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold block">Seats</span>
+                            <span class="text-sm font-black text-blue-700 block mt-0.5">{% firstof booking.seats booking.seat_number %}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-dashed px-6 py-4 bg-white">
+                    <div>
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold block">Total Paid</span>
+                        <span class="text-2xl font-black text-gray-900">{{ booking.price }}</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Cancel / Delete (must be POST + CSRF) -->
+                        <form action="{% url 'delete_booking' booking.id %}" method="POST" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                           {% csrf_token %}
+                            <button type="submit" class="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold px-4 py-2 rounded-xl transition">
+                              🗑️ Cancel 
+                            </button>
+                        </form>
+
+                        <a href="{% url 'download_ticket' booking.id %}" target="_blank" rel="noopener"
+                           class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-5 py-3 rounded-xl transition shadow-md inline-flex items-center gap-2">
+                            🎫 View Ticket
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-20 bg-white rounded-3xl border shadow-sm">
+            <div class="text-5xl mb-4">✈️🚆🚌🚗</div>
+            <h3 class="text-xl font-black text-gray-800 mb-1">No trips booked yet!</h3>
+            <p class="text-sm text-gray-500 max-w-sm mx-auto mb-6">Your booked flights, trains, buses, hotels and cabs will show up right here once you reserve them.</p>
+            <a href="{% url 'index_view' %}" class="bg-[#111827] hover:bg-black text-white font-bold px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider transition inline-block text-center">
+                Book Now
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

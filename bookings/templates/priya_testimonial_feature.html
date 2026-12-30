@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="min-h-screen bg-white-950 text-black-100 py-16 px-4 sm:px-6 lg:px-8">
+
+    <!-- Testimonial Details Container -->
+    <div class="max-w-4xl mx-auto mt-16 p-8 md:p-12 rounded-2xl bg-gray-900/80 border border-gray-800/80 backdrop-blur-xl shadow-2xl space-y-8">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left border-b border-gray-800 pb-8">
+            <!-- Avatar / Icon Placeholder -->
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500 to-red-600 flex items-center justify-center text-white shadow-lg shadow-amber-500/30 shrink-0">
+                <img src="{% static 'images/prof3.jpg' %}" alt="Priya Sharma" class="w-full h-full object-cover rounded-xl">
+            </div>
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-white">Priya Sharma</h2>
+                <p class="text-amber-400 font-medium text-sm">Backpacker & Independent Traveler</p>
+                <div class="flex items-center justify-center sm:justify-start gap-1 text-amber-400 pt-1">
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <i data-lucide="star" class="w-4 h-4 fill-current"></i>
+                    <span class="text-gray-400 text-xs ml-2 font-normal">Verified Route Review</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-6 text-gray-300 leading-relaxed text-lg">
+            <blockquote class="italic text-gray-200 border-l-4 border-amber-500 pl-4 py-2 bg-amber-500/5 rounded-r-xl">
+                "Found amazing deals on routes I couldn't find anywhere else. Will definitely use again."
+            </blockquote>
+            <p>
+                For backpackers navigating cross-state or regional corridors, uncovering hidden schedules and alternative operators can often feel like searching for a needle in a haystack. 
+            </p>
+            <p>
+                Priya leveraged our route aggregator to uncover direct connections and exclusive pricing tiers, allowing her itinerary to stay flexible, affordable, and stress-free.
+            </p>
+        </div>       
+    </div>
+</div>
+
+<script>
+    if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+    }
+</script>
+{% endblock %}

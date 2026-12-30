@@ -1,0 +1,21 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+{% if gatigo_counters %}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px;">
+  <a href="/admin/bookings/booking/?created_window=today" style="display:block;text-decoration:none;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;color:#111827;">
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#6b7280;">Today's Bookings</div>
+    <div style="font-size:28px;font-weight:700;margin-top:6px;color:#4f46e5;">{{ gatigo_counters.today_bookings }}</div>
+  </a>
+  <a href="/admin/bookings/payment/?pay_attn=issue" style="display:block;text-decoration:none;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;color:#111827;">
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#6b7280;">Pending / Failed Payments</div>
+    <div style="font-size:28px;font-weight:700;margin-top:6px;color:#dc2626;">{{ gatigo_counters.pending_or_failed_payments }}</div>
+  </a>
+  <a href="/admin/bookings/contactmessage/?resolved_state=open" style="display:block;text-decoration:none;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;color:#111827;">
+    <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:#6b7280;">Unresolved Messages</div>
+    <div style="font-size:28px;font-weight:700;margin-top:6px;color:#16a34a;">{{ gatigo_counters.unresolved_messages }}</div>
+  </a>
+</div>
+{% endif %}
+{{ block.super }}
+{% endblock %}

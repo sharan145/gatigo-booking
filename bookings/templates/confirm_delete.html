@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Confirm Delete</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+    <div class="bg-white p-8 rounded-2xl shadow-md w-full max-w-md text-center">
+        <h1 class="text-xl font-bold mb-2 text-gray-900">Are you sure?</h1>
+        <p class="text-sm text-gray-500 mb-6">Do you really want to delete the booking for <span class="font-semibold text-gray-800">{{ booking.passenger_name }}</span>? This action cannot be undone.</p>
+        <form method="POST" class="flex justify-center space-x-4">
+            {% csrf_token %}
+            <a href="{% url 'custom_admin_dashboard' %}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg font-semibold">Cancel</a>
+            <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700">Yes, Delete</button>
+        </form>
+    </div>
+</body>
+</html>

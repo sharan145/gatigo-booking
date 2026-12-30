@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Custom Admin Dashboard - GatiGo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body x-data="{ showMessages: {% if request.GET.messages == 'open' %}true{% else %}false{% endif %} }"
+      @keydown.escape.window="showMessages = false"
+      class="bg-gray-100 font-sans flex flex-col h-screen overflow-hidden">
+
+    <!-- Top header bar -->
+    <header class="bg-[#417690] text-white px-6 py-3 flex justify-between items-center shadow-md z-20">
+        <div class="text-xl font-medium italic tracking-wide text-[#f5dd5d]">GatiGo</div>
+        <div class="text-xs font-semibold tracking-wider space-x-2">
+            {% if user.is_authenticated %}
+                <span>WELCOME, <span class="uppercase">{{ user.username }}</span>.</span>
+                <a href="/" class="hover:underline text-[#f5dd5d]">VIEW SITE</a> /
+                <a href="{% url 'admin:password_change' %}" class="hover:underline text-[#f5dd5d]">CHANGE PASSWORD</a> /
+                <a href="{% url 'admin:logout' %}" class="hover:underline text-[#f5dd5d]">LOG OUT</a>
+            {% else %}
+                <a href="{% url 'admin:login' %}" class="hover:underline text-[#f5dd5d]">LOG IN</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <main class="flex-1 overflow-y-auto p-6 sm:p-10 bg-gray-50">
+
+            <!-- Django flash messages (e.g. after adding a booking) -->
+            {% if messages %}
+                <div class="mb-6 space-y-2">
+                    {% for message in messages %}
+                        <div class="bg-green-50 border border-green-100 text-green-700 text-sm font-semibold rounded-xl px-4 py-3">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Title + actions -->
+            <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-8">
+                <div>
+                    <p class="text-sm text-gray-400 font-medium">Manage and track your database records</p>
+                    <h1 class="text-3xl font-extrabold text-gray-900">Database Overview</h1>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <a href="{% url 'add_booking' %}"
+                       class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-sm font-semibold rounded-xl shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Customer</span>
+                    </a>
+
+                    <button type="button" @click="showMessages = true"
+                            class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 text-sm font-semibold rounded-xl shadow-sm transition flex items-center space-x-2">
+                        <i class="fa-regular fa-envelope text-xs"></i>
+                        <span>Contact Messages ({{ contact_messages|length }})</span>
+                    </button>
+
+                    <!-- Live / Archive toggle -->
+                    <div class="flex space-x-1 bg-white p-1 rounded-full border border-gray-200 shadow-sm">
+                        <a href="?filter=live"
+                           class="px-4 py-1.5 text-sm font-semibold rounded-full transition-all duration-200 {% if current_filter == 'live' or not current_filter %}bg-gray-900 text-white shadow-sm{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                            Live Data
+                        </a>
+                        <a href="?filter=archive"
+                           class="px-4 py-1.5 text-sm font-semibold rounded-full transition-all duration-200 {% if current_filter == 'archive' %}bg-gray-900 text-white shadow-sm{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+                            Archive
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- Bookings list -->
+                <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm flex flex-col space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="font-bold text-lg text-gray-900">Bookings List</h2>
+                        <span class="bg-indigo-50 text-indigo-600 text-xs px-2.5 py-1 rounded-full font-bold">{{ total_bookings }} Total</span>
+                    </div>
+
+                    <div class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                        {% for b in bookings %}
+                        <div class="p-4 rounded-2xl bg-gray-50 border border-gray-100 flex flex-col space-y-2 hover:border-indigo-200 transition">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-sm text-gray-900">{{ b.title }}</span>
+                                <!-- b.price is already saved with the ₹ symbol, so it is NOT added again here -->
+                                <span class="text-xs font-bold text-indigo-600 whitespace-nowrap">{{ b.price }}</span>
+                            </div>
+                            <p class="text-xs text-gray-500 font-medium">
+                                {{ b.passenger_name }} •
+                                <span class="uppercase text-[10px] bg-gray-200 text-gray-700 px-1.5 py-0.5 rounded">{{ b.service_type }}</span>
+                            </p>
+                            <span class="text-[10px] text-gray-400">
+                                {% if b.created_at %}{{ b.created_at|date:"M d, Y, h:i a" }}{% else %}Recent Record{% endif %}
+                            </span>
+
+                            <div class="flex justify-end space-x-3 pt-1 border-t border-gray-200/60 mt-1">
+                                <a href="{% url 'edit_booking' b.id %}" class="text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center space-x-1">
+                                    <i class="fa-solid fa-pen-to-square"></i> <span>Edit</span>
+                                </a>
+                                <a href="{% url 'delete_booking' b.id %}" class="text-xs font-semibold text-red-600 hover:text-red-800 flex items-center space-x-1">
+                                    <i class="fa-solid fa-trash"></i> <span>Delete</span>
+                                </a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-xs text-gray-400 text-center py-4">No bookings found.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Metrics + status -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                            <p class="text-sm font-medium text-gray-400">Total Destinations</p>
+                            <h3 class="text-3xl font-black text-gray-900 mt-2">{{ destinations_count }}</h3>
+                            <span class="text-xs text-gray-500 font-semibold mt-1 inline-block">{{ hotels_count }} hotels · {{ trains_count }} trains · {{ buses_count }} buses</span>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                            <p class="text-sm font-medium text-gray-400">Total Revenue Tracked</p>
+                            <h3 class="text-3xl font-black text-gray-900 mt-2">₹{{ total_revenue|floatformat:2 }}</h3>
+                            <span class="text-xs text-indigo-600 font-semibold mt-1 inline-block">Razorpay verified</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm">
+                        <h2 class="font-bold text-lg text-gray-900 mb-4">System Status Overview</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-medium text-gray-700">Database Synchronization</span>
+                                    <span class="text-gray-500 font-semibold">100%</span>
+                                </div>
+                                <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                                    <div class="bg-emerald-500 h-full rounded-full" style="width: 100%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-medium text-gray-700">Payment Gateway (Razorpay)</span>
+                                    <span class="text-gray-500 font-semibold">Active</span>
+                                </div>
+                                <div class="w-full bg-gray-100 h-3 rounded-full overflow-hidden">
+                                    <div class="bg-indigo-600 h-full rounded-full" style="width: 90%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Contact messages modal (one copy, controlled by Alpine) -->
+    <div x-show="showMessages" x-cloak style="display: none;"
+         @click.self="showMessages = false"
+         class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-5xl rounded-2xl shadow-xl overflow-hidden max-h-[85vh] flex flex-col">
+
+            <div class="flex items-center justify-between px-6 py-4 border-b bg-gray-50">
+                <h3 class="text-lg font-bold text-gray-900">Customer Contact Inquiries</h3>
+                <button type="button" @click="showMessages = false" class="text-gray-400 hover:text-gray-600 text-2xl font-bold leading-none" aria-label="Close">&times;</button>
+            </div>
+
+            <div class="p-6 overflow-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b text-gray-400 text-xs font-semibold uppercase tracking-wider">
+                            <th class="pb-3 pr-4">Name</th>
+                            <th class="pb-3 pr-4">Email</th>
+                            <th class="pb-3 pr-4">Subject</th>
+                            <th class="pb-3 pr-4">Message</th>
+                            <th class="pb-3 pr-4">Date</th>
+                            <th class="pb-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm text-gray-700">
+                        {% for msg in contact_messages %}
+                        <tr class="hover:bg-gray-50 transition align-top">
+                            <td class="py-3 pr-4 font-semibold text-gray-900">{{ msg.name }}</td>
+                            <td class="py-3 pr-4">
+                                <a href="mailto:{{ msg.email }}" class="text-indigo-600 hover:underline">{{ msg.email }}</a>
+                            </td>
+                            <td class="py-3 pr-4 font-medium">{{ msg.subject|default:"-" }}</td>
+                            <td class="py-3 pr-4 text-gray-600 max-w-xs whitespace-pre-line break-words">{{ msg.message }}</td>
+                            <td class="py-3 pr-4 text-xs text-gray-400 whitespace-nowrap">
+                                {% if msg.created_at %}{{ msg.created_at|date:"M j, Y, P" }}{% endif %}
+                            </td>
+                            <td class="py-3 text-right">
+                                <form action="{% url 'delete_contact_message' msg.id %}" method="POST" class="inline"
+                                      onsubmit="return confirm('Are you sure you want to delete this message?');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1.5 rounded-lg transition text-xs font-semibold inline-flex items-center space-x-1">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                        <span>Delete</span>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="py-8 text-center text-gray-400">No contact messages received yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="px-6 py-3 border-t bg-gray-50 flex justify-end">
+                <button type="button" @click="showMessages = false"
+                        class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-xl text-sm transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

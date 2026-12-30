@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f3f4f6; padding: 20px; }
+        .card { max-width: 600px; background: #ffffff; padding: 30px; border-radius: 16px; border: 1px solid #e5e7eb; margin: auto; }
+        .header { background: #ff5722; color: white; padding: 20px; border-radius: 12px; text-align: center; }
+        .details { margin-top: 20px; font-size: 14px; color: #374151; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <h2>GatiGo Travel Pass</h2>
+            <p>Booking ID: #{{ booking.id }}</p>
+        </div>
+        <div class="details">
+            <p><strong>Passenger:</strong> {{ booking.user.username }}</p>
+            <p><strong>Assigned Seats:</strong> <span style="color: #ff5722; font-weight: bold;">{{ booking.seat_number }}</span></p>
+            <p><strong>Status:</strong> <span style="color: #10b981; font-weight: bold;">Confirmed & Paid</span></p>
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 20px 0;">
+            <p style="font-size: 12px; color: #9ca3af; text-align: center;">Thank you for booking with GatiGo! Show this email or your digital pass at boarding.</p>
+        </div>
+    </div>
+</body>
+</html>

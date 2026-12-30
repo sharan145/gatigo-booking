@@ -1,0 +1,9 @@
+Django==5.1.15
+gunicorn==25.1.0
+whitenoise
+razorpay==2.0.1
+twilio==9.10.9
+python-dotenv==1.0.1
+requests==2.34.2
+
+django-unfold

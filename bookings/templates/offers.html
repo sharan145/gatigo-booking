@@ -1,0 +1,320 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GatiGo - Exclusive Travel Offers & Deals{% endblock %}
+
+{% block content %}
+<!-- TRAVEL MARQUEE TICKER -->
+<div class="bg-[#101B32] text-[#F5F3EE] py-2.5 overflow-hidden whitespace-nowrap border-b border-[#D5A84B]/20 shadow-inner">
+  <div class="inline-flex animate-marquee space-x-12 text-sm font-medium tracking-wide">
+    <span class="flex items-center gap-2">
+      <span class="text-[#D5A84B]">
+        
+      </span> "Every journey is a new chapter—travel further, experience deeper, and spend less."
+    </span>
+    <span class="flex items-center gap-2 text-[#D5A84B]">
+      ✦ GatiGo Luxury Privileges: Verified Best Fares & Zero Hidden Fees ✦
+    </span>
+    <span class="flex items-center gap-2">
+      <span class="text-[#D5A84B]">✈️</span> Book Flights, Trains, Buses, Cabs & Stays with Instant Confirmation!
+    </span>
+    <span class="flex items-center gap-2 text-[#D5A84B]">
+      ✦ Use Code GATIFLY25 for 30% Off Selected Flights Today ✦
+    </span>
+  </div>
+</div>
+
+<style>
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .animate-marquee {
+    display: inline-flex;
+    animation: marquee 25s linear infinite;
+  }
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+</style>
+
+<div class="bg-[#F5F3EE] min-h-screen text-[#101B32] pb-20">
+
+  <!-- 1. HERO SECTION -->
+  <section class="relative bg-[#101B32] text-[#F5F3EE] py-20 px-4 sm:px-6 lg:px-8 overflow-hidden rounded-b-[2.5rem] shadow-xl">
+    <div class="absolute inset-0 opacity-20 bg-cover bg-center" style="background-image: url('{% static "images/hero-poster.jpg" %}');"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-[#101B32] via-[#101B32]/90 to-transparent"></div>
+    
+    <div class="relative max-w-7xl mx-auto text-center lg:text-left grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <span class="inline-block py-1 px-3 rounded-full bg-[#D5A84B]/20 text-[#D5A84B] font-semibold text-xs tracking-widest uppercase mb-4 border border-[#D5A84B]/30">
+          Exclusive Privileges
+        </span>
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6 leading-tight">
+          TRAVEL MORE. <span class="text-[#D5A84B]">SPEND LESS.</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-300 mb-8 max-w-xl">
+          Every Journey Deserves a Better Deal. Discover amazing offers on flights, trains, buses, hotels and taxis. Premium travel experiences, without the premium price.
+        </p>
+        <div class="flex flex-wrap justify-center lg:justify-start gap-4">
+          <a href="#categories" class="bg-[#D5A84B] hover:bg-[#c2953e] text-[#101B32] font-bold px-8 py-3.5 rounded-xl shadow-lg transition duration-300 transform hover:-translate-y-0.5">
+            Explore Offers &rarr;
+          </a>
+          <a href="{% url 'index_view' %}" class="bg-white/10 hover:bg-white/20 text-[#F5F3EE] border border-white/20 font-semibold px-8 py-3.5 rounded-xl transition duration-300 backdrop-blur-md">
+            Book Now
+          </a>
+        </div>
+      </div>
+     <div class="hidden lg:grid grid-cols-2 gap-6">
+  <div class="space-y-6">
+    <div class="bg-white/5 border border-white/10 p-6 rounded-3xl backdrop-blur-md shadow-lg hover:border-[#D5A84B]/50 transition-all duration-300 transform hover:-translate-y-1">
+      <p class="text-[#D5A84B] text-3xl font-extrabold tracking-tight mb-1">30% OFF</p>
+      <p class="text-gray-300 text-sm font-medium">Selected Flight Routes</p>
+    </div>
+    <div class="bg-white/5 border border-white/10 p-6 rounded-3xl backdrop-blur-md shadow-lg hover:border-[#D5A84B]/50 transition-all duration-300 transform hover:-translate-y-1">
+      <p class="text-[#D5A84B] text-3xl font-extrabold tracking-tight mb-1">₹500 OFF</p>
+      <p class="text-gray-300 text-sm font-medium">Luxe Stay Vouchers</p>
+    </div>
+  </div>
+  <div class="space-y-6 pt-8">
+    <div class="bg-white/5 border border-white/10 p-6 rounded-3xl backdrop-blur-md shadow-lg hover:border-[#D5A84B]/50 transition-all duration-300 transform hover:-translate-y-1">
+      <p class="text-[#D5A84B] text-3xl font-extrabold tracking-tight mb-1">0 Extra</p>
+      <p class="text-gray-300 text-sm font-medium">Hidden Booking Fees</p>
+    </div>
+    <div class="bg-white/5 border border-white/10 p-6 rounded-3xl backdrop-blur-md shadow-lg hover:border-[#D5A84B]/50 transition-all duration-300 transform hover:-translate-y-1">
+      <p class="text-[#D5A84B] text-3xl font-extrabold tracking-tight mb-1">Verified</p>
+      <p class="text-gray-300 text-sm font-medium">Real Partner Savings</p>
+    </div>
+  </div>
+</div>
+    </div>
+  </section>
+
+  <!-- FILTER CATEGORIES -->
+  <div id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
+    <div class="flex items-center justify-between mb-8 overflow-x-auto pb-2 scrollbar-none">
+      <div class="flex space-x-3 min-w-max">
+        <button onclick="filterCategory('all')" class="cat-btn active px-5 py-2.5 rounded-full text-sm font-semibold bg-[#101B32] text-white shadow-md transition">All Offers</button>
+        <button onclick="filterCategory('flight')" class="cat-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-white text-[#101B32] border border-gray-200 hover:border-[#D5A84B] transition">Flights</button>
+        <button onclick="filterCategory('train')" class="cat-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-white text-[#101B32] border border-gray-200 hover:border-[#D5A84B] transition">Trains</button>
+        <button onclick="filterCategory('bus')" class="cat-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-white text-[#101B32] border border-gray-200 hover:border-[#D5A84B] transition">Buses</button>
+        <button onclick="filterCategory('taxi')" class="cat-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-white text-[#101B32] border border-gray-200 hover:border-[#D5A84B] transition">Taxis</button>
+        <button onclick="filterCategory('hotel')" class="cat-btn px-5 py-2.5 rounded-full text-sm font-semibold bg-white text-[#101B32] border border-gray-200 hover:border-[#D5A84B] transition">Hotels</button>
+      </div>
+    </div>
+
+    <!-- 2. TRAVEL CATEGORY OFFERS GRID -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <!-- Flight Offer -->
+      <div class="offer-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col justify-between" data-category="flight">
+        <div>
+          <div class="relative h-48 overflow-hidden">
+            <img src="{% static 'images/flight.jpg' %}" alt="Flight Offers" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+            <span class="absolute top-4 right-4 bg-[#18866B] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Save 25%</span>
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-semibold text-[#D5A84B] tracking-wider uppercase">Flight Special</span>
+            <h3 class="text-xl font-bold text-[#101B32] mt-1 mb-2">Special Airfare Deals</h3>
+            <p class="text-gray-600 text-sm mb-4">Save up to 25% on selected international and domestic flight routes with our verified airline partners.</p>
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 mb-4">
+              <span class="font-mono font-bold text-sm text-[#101B32]">GATIFLY25</span>
+              <button onclick="copyCode(this, 'GATIFLY25')" class="text-xs bg-[#101B32] text-white px-3 py-1.5 rounded-lg hover:bg-[#D5A84B] hover:text-[#101B32] transition font-medium">Copy Code</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 pb-6 pt-0 flex items-center justify-between border-t border-gray-50 pt-4">
+          <span class="text-xs text-gray-500">Exp: 30 Nov 2026</span>
+          <a href="{% url 'index_view' %}?tab=flights" class="text-sm font-bold text-[#101B32] hover:text-[#D5A84B] flex items-center gap-1">Book Flight &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Train Offer -->
+      <div class="offer-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col justify-between" data-category="train">
+        <div>
+          <div class="relative h-48 overflow-hidden">
+            <img src="{% static 'images/golden_chariot.jpg' %}" alt="Train Offers" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+            <span class="absolute top-4 right-4 bg-[#18866B] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Budget Deal</span>
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-semibold text-[#D5A84B] tracking-wider uppercase">Rail Journey</span>
+            <h3 class="text-xl font-bold text-[#101B32] mt-1 mb-2">Affordable Fares & Golden Chariot</h3>
+            <p class="text-gray-600 text-sm mb-4">Enjoy budget journeys on regular routes or experience luxury train expansions including Karnataka's Golden Chariot.</p>
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 mb-4">
+              <span class="font-mono font-bold text-sm text-[#101B32]">RAILDEAL15</span>
+              <button onclick="copyCode(this, 'RAILDEAL15')" class="text-xs bg-[#101B32] text-white px-3 py-1.5 rounded-lg hover:bg-[#D5A84B] hover:text-[#101B32] transition font-medium">Copy Code</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 pb-6 pt-0 flex items-center justify-between border-t border-gray-50 pt-4">
+          <span class="text-xs text-gray-500">Exp: 15 Dec 2026</span>
+          <a href="{% url 'index_view' %}?tab=trains" class="text-sm font-bold text-[#101B32] hover:text-[#D5A84B] flex items-center gap-1">Book Train &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Bus Offer -->
+      <div class="offer-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col justify-between" data-category="bus">
+        <div>
+          <div class="relative h-48 overflow-hidden">
+            <img src="{% static 'images/luxary_bus.jpg' %}" alt="Bus Offers" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+            <span class="absolute top-4 right-4 bg-[#18866B] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Comfort Saver</span>
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-semibold text-[#D5A84B] tracking-wider uppercase">Road Travel</span>
+            <h3 class="text-xl font-bold text-[#101B32] mt-1 mb-2">Comfortable VIP Bus Journeys</h3>
+            <p class="text-gray-600 text-sm mb-4">Experience top-tier sleeper and semi-sleeper coach bookings at lower prices with verified operators.</p>
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 mb-4">
+              <span class="font-mono font-bold text-sm text-[#101B32]">GATIBUS20</span>
+              <button onclick="copyCode(this, 'GATIBUS20')" class="text-xs bg-[#101B32] text-white px-3 py-1.5 rounded-lg hover:bg-[#D5A84B] hover:text-[#101B32] transition font-medium">Copy Code</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 pb-6 pt-0 flex items-center justify-between border-t border-gray-50 pt-4">
+          <span class="text-xs text-gray-500">Exp: 31 Dec 2026</span>
+          <a href="{% url 'index_view' %}?tab=buses" class="text-sm font-bold text-[#101B32] hover:text-[#D5A84B] flex items-center gap-1">Book Bus &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Taxi Offer -->
+      <div class="offer-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col justify-between" data-category="taxi">
+        <div>
+          <div class="relative h-48 overflow-hidden">
+            <img src="{% static 'images/taxi_service.jpg' %}" alt="Taxi Offers" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+            <span class="absolute top-4 right-4 bg-[#18866B] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Ride Discount</span>
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-semibold text-[#D5A84B] tracking-wider uppercase">Cab & Car Rental</span>
+            <h3 class="text-xl font-bold text-[#101B32] mt-1 mb-2">City Cabs & Black Car Service</h3>
+            <p class="text-gray-600 text-sm mb-4">Ride comfortably while saving more on city transfers, airport rides, and hourly car rentals.</p>
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 mb-4">
+              <span class="font-mono font-bold text-sm text-[#101B32]">TAXIGOHOME</span>
+              <button onclick="copyCode(this, 'TAXIGOHOME')" class="text-xs bg-[#101B32] text-white px-3 py-1.5 rounded-lg hover:bg-[#D5A84B] hover:text-[#101B32] transition font-medium">Copy Code</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 pb-6 pt-0 flex items-center justify-between border-t border-gray-50 pt-4">
+          <span class="text-xs text-gray-500">Exp: Ongoing</span>
+          <a href="{% url 'index_view' %}?tab=cabs" class="text-sm font-bold text-[#101B32] hover:text-[#D5A84B] flex items-center gap-1">Book Taxi &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Hotel Offer -->
+      <div class="offer-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col justify-between" data-category="hotel">
+        <div>
+          <div class="relative h-48 overflow-hidden">
+            <img src="{% static 'images/bedroom_stay.jpg' %}" alt="Hotel Offers" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+            <span class="absolute top-4 right-4 bg-[#18866B] text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Stay Deal</span>
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-semibold text-[#D5A84B] tracking-wider uppercase">Luxury Stays</span>
+            <h3 class="text-xl font-bold text-[#101B32] mt-1 mb-2">5-Star Bedroom Design Stays</h3>
+            <p class="text-gray-600 text-sm mb-4">Find premium stays at affordable prices with complimentary breakfast and spa credits.</p>
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 mb-4">
+              <span class="font-mono font-bold text-sm text-[#101B32]">LUXEGETAWAY</span>
+              <button onclick="copyCode(this, 'LUXEGETAWAY')" class="text-xs bg-[#101B32] text-white px-3 py-1.5 rounded-lg hover:bg-[#D5A84B] hover:text-[#101B32] transition font-medium">Copy Code</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 pb-6 pt-0 flex items-center justify-between border-t border-gray-50 pt-4">
+          <span class="text-xs text-gray-500">Exp: 20 Nov 2026</span>
+          <a href="{% url 'index_view' %}?tab=hotels" class="text-sm font-bold text-[#101B32] hover:text-[#D5A84B] flex items-center gap-1">Book Hotel &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Special Combo Offer 
+      <div class="offer-card bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col justify-between" data-category="flight">
+        <div>
+          <div class="relative h-48 overflow-hidden">
+            <img src="{% static 'images/hero-poster.jpg' %}" alt="Special Deals" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+            <span class="absolute top-4 right-4 bg-[#D5A84B] text-[#101B32] text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Luxe for Less</span>
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-semibold text-[#D5A84B] tracking-wider uppercase">Exclusive Bundle</span>
+            <h3 class="text-xl font-bold text-[#101B32] mt-1 mb-2">S$100 Coupons + S$100 Gift Voucher</h3>
+            <p class="text-gray-600 text-sm mb-4">Unlock curated rewards on your next multi-city booking package with GatiGo privileges.</p>
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-dashed border-gray-200 mb-4">
+              <span class="font-mono font-bold text-sm text-[#101B32]">GATILUXE100</span>
+              <button onclick="copyCode(this, 'GATILUXE100')" class="text-xs bg-[#101B32] text-white px-3 py-1.5 rounded-lg hover:bg-[#D5A84B] hover:text-[#101B32] transition font-medium">Copy Code</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-6 pb-6 pt-0 flex items-center justify-between border-t border-gray-50 pt-4">
+          <span class="text-xs text-gray-500">Exp: Limited Time</span>
+          <a href="{% url 'index_view' %}" class="text-sm font-bold text-[#101B32] hover:text-[#D5A84B] flex items-center gap-1">Claim Offer &rarr;</a>
+        </div>
+      </div>-->
+
+    </div>
+  </div>
+
+  
+  <!-- 3. SPECIAL CURATED DEALS SECTION -->
+<!-- PACKAGE DETAILS POPUP MODAL -->
+<div id="packageModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden">
+  <div class="bg-white text-[#101B32] rounded-3xl max-w-lg w-full mx-4 p-8 relative shadow-2xl transform transition-all scale-95 opacity-0 duration-300" id="modalContainer">
+    
+    <!-- Close Button -->
+    <button onclick="closePackageModal()" class="absolute top-6 right-6 text-gray-400 hover:text-[#101B32] p-2 rounded-full hover:bg-gray-100 transition">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+
+    <span class="text-xs font-bold text-[#D5A84B] tracking-widest uppercase block mb-2">GatiGo Exclusive Privilege</span>
+    <h3 id="modalTitle" class="text-2xl font-extrabold mb-3">Package Title</h3>
+    <p id="modalDescription" class="text-gray-600 text-sm mb-6 leading-relaxed">Package details go here...</p>
+
+    <!-- Coupon Box inside Modal -->
+    <div class="bg-[#F5F3EE] p-4 rounded-2xl flex items-center justify-between border border-gray-200 mb-6">
+      <div>
+        <span class="text-xs text-gray-500 block">Exclusive Promo Code</span>
+        <span id="modalCode" class="font-mono font-bold text-lg text-[#101B32]">PROMOCODE</span>
+      </div>
+      <button onclick="copyModalCode()" id="modalCopyBtn" class="bg-[#101B32] text-white hover:bg-[#D5A84B] hover:text-[#101B32] px-4 py-2 rounded-xl text-sm font-semibold transition">
+        Copy Code
+      </button>
+    </div>
+
+    <div class="flex gap-4">
+      <a href="{% url 'index_view' %}" class="flex-1 bg-[#101B32] hover:bg-[#1a2d54] text-white font-bold py-3 px-6 rounded-xl text-center transition shadow-lg">
+        Proceed to Book &rarr;
+      </a>
+      <button onclick="closePackageModal()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3 px-6 rounded-xl transition">
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- SCRIPT FOR FILTERING AND COPYING COUPONS -->
+<script>
+  function filterCategory(category) {
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.classList.remove('bg-[#101B32]', 'text-white', 'shadow-md');
+      btn.classList.add('bg-white', 'text-[#101B32]', 'border', 'border-gray-200');
+    });
+    event.currentTarget.classList.remove('bg-white', 'text-[#101B32]', 'border', 'border-gray-200');
+    event.currentTarget.classList.add('bg-[#101B32]', 'text-white', 'shadow-md');
+
+    document.querySelectorAll('.offer-card').forEach(card => {
+      if (category === 'all' || card.getAttribute('data-category') === category) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  function copyCode(button, code) {
+    navigator.clipboard.writeText(code).then(() => {
+      const originalText = button.innerText;
+      button.innerText = 'Copied!';
+      button.classList.add('bg-[#18866B]', 'text-white');
+      setTimeout(() => {
+        button.innerText = originalText;
+        button.classList.remove('bg-[#18866B]', 'text-white');
+      }, 2000);
+    });
+  }
+</script>
+{% endblock %}
